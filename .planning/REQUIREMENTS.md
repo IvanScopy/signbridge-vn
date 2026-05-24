@@ -118,17 +118,53 @@ Explicitly excluded. Documented to prevent scope creep.
 
 ## Traceability
 
-Empty initially — populated by the roadmapper during ROADMAP.md creation.
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (populated by gsd-roadmapper) | | |
+| SMOKE-01 | Phase 0 | Pending |
+| SMOKE-02 | Phase 0 | Pending |
+| SMOKE-03 | Phase 0 | Pending |
+| SMOKE-04 | Phase 0 | Pending |
+| SMOKE-05 | Phase 0 | Pending |
+| SMOKE-06 | Phase 0 | Pending |
+| SMOKE-07 | Phase 0 | Pending |
+| SMOKE-08 | Phase 0 | Pending |
+| INFRA-01 | Phase 1 | Pending |
+| INFRA-02 | Phase 1 | Pending |
+| INFRA-03 | Phase 1 | Pending |
+| SIGN-01 | Phase 1 | Pending |
+| SIGN-04 | Phase 1 | Pending |
+| UI-01 | Phase 2 | Pending |
+| UI-02 | Phase 2 | Pending |
+| UI-03 | Phase 2 | Pending |
+| UI-04 | Phase 2 | Pending |
+| UI-06 | Phase 2 | Pending |
+| UI-07 | Phase 2 | Pending |
+| SIGN-02 | Phase 2 | Pending |
+| SIGN-03 | Phase 2 | Pending |
+| INFRA-04 | Phase 3 | Pending |
+| INFRA-05 | Phase 3 | Pending |
+| SPEECH-01 | Phase 3 | Pending |
+| DICT-01 | Phase 3 | Pending |
+| DICT-02 | Phase 3 | Pending |
+| SPEECH-02 | Phase 4 | Pending |
+| DICT-03 | Phase 4 | Pending |
+| TTS-01 | Phase 5 | Pending |
+| TTS-02 | Phase 5 | Pending |
+| TTS-03 | Phase 5 | Pending |
+| UI-05 | Phase 5 | Pending |
+| DEFENSE-01 | Phase 5 | Pending |
+| DEFENSE-02 | Phase 5 | Pending |
+| DEFENSE-03 | Phase 5 | Pending |
+| DEFENSE-04 | Phase 5 | Pending |
+| DEFENSE-05 | Phase 5 | Pending |
+| DEFENSE-06 | Phase 5 | Pending |
+| DEFENSE-07 | Phase 5 | Pending |
 
 **Coverage:**
-- v1 requirements: 40 total (see categories above)
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 40 ⚠️ (will be 0 after roadmap)
+- v1 requirements: 40 total
+- Mapped to phases: 40 ✓
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-05-24*
-*Last updated: 2026-05-24 after initial definition (auto mode from PROJECT_SPEC.md)*
+*Last updated: 2026-05-24 — Traceability table populated by gsd-roadmapper.*
