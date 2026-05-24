@@ -45,10 +45,13 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. `uvicorn main:app --reload` launches on port 8000 with no errors; `GET /api/health` returns `{"status": "ok"}`; CORS is configured for `http://localhost:5173`.
   2. `GET /docs` Swagger UI lists all five planned endpoints (sign-to-text, speech-to-text, tts, text-to-signs, dictionary/{slug}) — even if the non-Flow-A ones are stubs returning 501 at this stage.
-  3. POSTing a 2-second webm of a known sign (e.g., `Cảm ơn`) to `/api/sign-to-text` returns `{ gloss, top_k: [(gloss, confidence), …], latency_ms }` with the target gloss in `top_k` and `latency_ms` populated.
+  3. POSTing a 2-second webm of a known sign (test video: `Buổi chiều`, gloss_id=3, R2 key W00366.mp4) to `/api/sign-to-text` returns `{ gloss, top_k: [(gloss, confidence), …], latency_ms }` with the target gloss in `top_k` and `latency_ms` populated. NOTE: Success criterion originally said "Cảm ơn" — corrected to "Buổi chiều" per Phase 0 plan (the actual test artifact confirmed in Phase 0). Will be synced in next roadmap edit.
   4. Gloss assembly is rule-based only — capitalize first word, join with spaces, add period (no neural translation; verifiable by reading `services/spoter_service.py` or whichever module wraps the top-1).
   5. The MediaPipe → 54-keypoint → normalize → SPOTER pipeline lives in `backend/services/pose_service.py` + `backend/services/spoter_service.py` and is reused by the endpoint (no duplicated inference code).
-**Plans:** TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 01-01-PLAN.md — FastAPI scaffold + CORS + health endpoint + five endpoint stubs (INFRA-01, INFRA-02, INFRA-03)
+- [ ] 01-02-PLAN.md — pose_service.py + spoter_service.py + real sign-to-text endpoint + phase1_smoke.py (SIGN-01, SIGN-04)
 
 ### Phase 2: Flow A Frontend (Camera + Predictions UI)
 **Goal:** User can grant camera permission, record a sign with a button toggle, and see top-3 predictions appear in the rotated top half within ~3 seconds.
@@ -109,7 +112,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 0. Environment & Model Smoke Test | 0/2 | Planned | - |
-| 1. Flow A Backend (Sign → Text) | 0/0 | Not started | - |
+| 1. Flow A Backend (Sign → Text) | 0/2 | Planned | - |
 | 2. Flow A Frontend (Camera + Predictions UI) | 0/0 | Not started | - |
 | 3. Dictionary + Speech Backend | 0/0 | Not started | - |
 | 4. Flow B Frontend (Mic + Sign Video Player) | 0/0 | Not started | - |
@@ -141,3 +144,4 @@ Plans:
 ---
 *Roadmap defined: 2026-05-24, derived from PROJECT_SPEC.md (post-/office-hours audit) + locked build order.*
 *Phase 0 plans created: 2026-05-24*
+*Phase 1 plans created: 2026-05-24*
