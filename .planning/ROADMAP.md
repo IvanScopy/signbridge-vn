@@ -64,8 +64,10 @@ Plans:
   3. Within ~3 seconds of stopping recording on a clean 2-second sign clip, top-3 predictions with confidence scores are visible in the rotated top half.
   4. After top-1 prediction renders, the frontend calls `/api/tts` with the top-1 gloss; the resulting audio plays in the hearing half (the `/api/tts` endpoint is stubbed in Phase 1/this phase as needed — full TTS impl lands in Phase 5; for this phase a minimal pass-through `edge-tts` call is acceptable).
   5. Styling uses only shadcn/ui Button / Card / Tabs / Dialog primitives + Tailwind; no mobile-responsive media queries; no custom animations beyond shadcn defaults.
-**Plans:** TBD
-**UI hint:** yes
+**Plans:** 2 plans
+Plans:
+- [ ] 02-01-PLAN.md — Frontend scaffold (Vite + Tailwind + shadcn) + layout skeleton: App, HearingHalf, DeafHalf, header, About Dialog, lib/api.ts (UI-01, UI-02, UI-03, UI-04, UI-07)
+- [ ] 02-02-PLAN.md — CameraRecorder hook + App.tsx wiring: getUserMedia, MediaRecorder, postSignToText, postTts graceful degradation (UI-06, SIGN-02, SIGN-03)
 
 ### Phase 3: Dictionary + Speech Backend (Flow B backend)
 **Goal:** Backend can transcribe Vietnamese speech to text and translate any Vietnamese sentence into a sequence of sign-video URLs from the imported dictionary.
@@ -113,7 +115,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 0. Environment & Model Smoke Test | 0/2 | Planned | - |
 | 1. Flow A Backend (Sign → Text) | 0/2 | Planned | - |
-| 2. Flow A Frontend (Camera + Predictions UI) | 0/0 | Not started | - |
+| 2. Flow A Frontend (Camera + Predictions UI) | 0/2 | Planned | - |
 | 3. Dictionary + Speech Backend | 0/0 | Not started | - |
 | 4. Flow B Frontend (Mic + Sign Video Player) | 0/0 | Not started | - |
 | 5. TTS + Polish + Defense Prep | 0/0 | Not started | - |
@@ -145,3 +147,4 @@ Plans:
 *Roadmap defined: 2026-05-24, derived from PROJECT_SPEC.md (post-/office-hours audit) + locked build order.*
 *Phase 0 plans created: 2026-05-24*
 *Phase 1 plans created: 2026-05-24*
+*Phase 2 plans created: 2026-05-24*
