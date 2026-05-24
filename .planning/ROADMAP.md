@@ -31,9 +31,9 @@
   3. `backend/requirements.txt` exists with working pins (`mediapipe==0.10.14`, `pose-format`, `transformers>=4.41.2`, `torch` flavor that loads SPOTER without error, `imageio[ffmpeg]` or `av`, `edge-tts`).
   4. SPOTER `modelling.py` + `configuration.py` + `model.safetensors` + `config.json` are copied into `backend/services/spoter_pkg/` (per §4.1 Option A) and load via `SPOTERForGraphClassification.from_pretrained("backend/services/spoter_pkg")`.
   5. Commit log records any fallback decisions made (e.g., torch downgrade ladder, mediapipe version ladder).
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 Plans:
-- [ ] 00-01-PLAN.md — Create requirements.txt + spoter_pkg package + full 7-check smoke script
+- [x] 00-01-PLAN.md — Create requirements.txt + spoter_pkg package + full 7-check smoke script
 - [ ] 00-02-PLAN.md — Install deps + run smoke script + human verify all checks PASS
 **Hard gate:** Phase 1 MUST NOT begin until criteria 1 + 2 above are both green. Re-run smoke before resuming.
 
@@ -120,7 +120,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 0. Environment & Model Smoke Test | 0/2 | Planned | - |
+| 0. Environment & Model Smoke Test | 1/2 | In Progress|  |
 | 1. Flow A Backend (Sign → Text) | 0/2 | Planned | - |
 | 2. Flow A Frontend (Camera + Predictions UI) | 0/2 | Planned | - |
 | 3. Dictionary + Speech Backend | 0/2 | Planned | - |
