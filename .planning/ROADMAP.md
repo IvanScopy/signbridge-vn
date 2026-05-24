@@ -110,8 +110,11 @@ Plans:
   3. About page (`/about` or in-app route) displays: top-1 accuracy 89.96%, top-5 accuracy 97.43%, 400 supported signs, Nguyen et al. 2024 / VSL400 citation, and the verbatim limitation text "Vocabulary giới hạn 400 từ — không bao gồm từ giao tiếp như 'xin chào', đại từ nhân xưng, hoặc từ để hỏi".
   4. With wifi turned off, running `HF_HUB_OFFLINE=1 uvicorn main:app --reload` + `npm run dev` lets the user execute Flow A and Flow B end-to-end (camera → sign → top-3 + cached audio; mic → transcript → R2 video playback — R2 itself requires network, but this verifies HF / MediaPipe / TTS caches are warm).
   5. A hidden "Upload video" button in the UI POSTs a pre-recorded file from `defense_backup/` to `/api/sign-to-text` as a camera-fail fallback; `defense_backup/` contains 3-5 backup demo signs (2 takes each); `README.md` documents setup, run, smoke-test, and pre-warm commands.
-**Plans:** TBD
-**UI hint:** yes
+**Plans:** 3 plans
+Plans:
+- [ ] 05-01-PLAN.md — Real /api/tts endpoint (live edge-tts + cache fallback + 503 on miss) + frontend postTts and HearingHalf label updates (TTS-01, TTS-02)
+- [ ] 05-02-PLAN.md — pregenerate_tts.py (400 mp3s) + warmup_caches.py (HF + MediaPipe) + About.tsx filled (TTS-03, DEFENSE-01, DEFENSE-02, DEFENSE-03, UI-05)
+- [ ] 05-03-PLAN.md — Hidden upload-video button (Ctrl+Shift+U) + defense_backup/ + README.md + final DoD walkthrough (DEFENSE-04, DEFENSE-05, DEFENSE-06, DEFENSE-07)
 
 ## Progress
 
@@ -122,7 +125,7 @@ Plans:
 | 2. Flow A Frontend (Camera + Predictions UI) | 0/2 | Planned | - |
 | 3. Dictionary + Speech Backend | 0/2 | Planned | - |
 | 4. Flow B Frontend (Mic + Sign Video Player) | 0/1 | Planned | - |
-| 5. TTS + Polish + Defense Prep | 0/0 | Not started | - |
+| 5. TTS + Polish + Defense Prep | 0/3 | Planned | - |
 
 ## Coverage Summary
 
@@ -153,3 +156,4 @@ Plans:
 *Phase 1 plans created: 2026-05-24*
 *Phase 2 plans created: 2026-05-24*
 *Phase 4 plans created: 2026-05-24*
+*Phase 5 plans created: 2026-05-24*
