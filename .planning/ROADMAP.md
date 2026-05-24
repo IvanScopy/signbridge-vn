@@ -26,12 +26,15 @@
 **Depends on:** Nothing (first phase)
 **Requirements:** SMOKE-01, SMOKE-02, SMOKE-03, SMOKE-04, SMOKE-05, SMOKE-06, SMOKE-07, SMOKE-08
 **Success Criteria** (what must be TRUE):
-  1. Running `python scripts/phase0_smoke.py` prints PASS for all 7 checks (SPOTER load + forward, MediaPipe Holistic instantiate, pose-format / WLASL joints accessible, end-to-end pose→SPOTER on `Cảm ơn`, PhoWhisper-small fp16 transcribe, edge-tts mp3 generation, ffmpeg + webm decode).
+  1. Running `python scripts/phase0_smoke.py` prints PASS for all 7 checks (SPOTER load + forward, MediaPipe Holistic instantiate, pose-format / WLASL joints accessible, end-to-end pose→SPOTER on `Buổi chiều`, PhoWhisper-small fp16 transcribe, edge-tts mp3 generation, ffmpeg + webm decode).
   2. End-to-end check 4 produces top-5 for a known dictionary clip with the target gloss present at confidence > 0.05 (verifiably above uniform 1/400 = 0.0025).
   3. `backend/requirements.txt` exists with working pins (`mediapipe==0.10.14`, `pose-format`, `transformers>=4.41.2`, `torch` flavor that loads SPOTER without error, `imageio[ffmpeg]` or `av`, `edge-tts`).
   4. SPOTER `modelling.py` + `configuration.py` + `model.safetensors` + `config.json` are copied into `backend/services/spoter_pkg/` (per §4.1 Option A) and load via `SPOTERForGraphClassification.from_pretrained("backend/services/spoter_pkg")`.
   5. Commit log records any fallback decisions made (e.g., torch downgrade ladder, mediapipe version ladder).
-**Plans:** TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 00-01-PLAN.md — Create requirements.txt + spoter_pkg package + full 7-check smoke script
+- [ ] 00-02-PLAN.md — Install deps + run smoke script + human verify all checks PASS
 **Hard gate:** Phase 1 MUST NOT begin until criteria 1 + 2 above are both green. Re-run smoke before resuming.
 
 ### Phase 1: Flow A Backend (Sign → Text)
@@ -105,7 +108,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 0. Environment & Model Smoke Test | 0/0 | Not started | - |
+| 0. Environment & Model Smoke Test | 0/2 | Planned | - |
 | 1. Flow A Backend (Sign → Text) | 0/0 | Not started | - |
 | 2. Flow A Frontend (Camera + Predictions UI) | 0/0 | Not started | - |
 | 3. Dictionary + Speech Backend | 0/0 | Not started | - |
@@ -137,3 +140,4 @@
 
 ---
 *Roadmap defined: 2026-05-24, derived from PROJECT_SPEC.md (post-/office-hours audit) + locked build order.*
+*Phase 0 plans created: 2026-05-24*
