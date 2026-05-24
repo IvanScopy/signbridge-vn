@@ -74,8 +74,9 @@ else:
 
 # SECTION D — Check 3: pose-format library
 def _check3():
-    import pose_format
-    print(f"  pose-format version: {pose_format.__version__}")
+    import pose_format, importlib.metadata
+    version = importlib.metadata.version("pose-format")
+    print(f"  pose-format version: {version}")
 
 
 print("\nCheck 3: pose-format library")

@@ -101,8 +101,11 @@ class SPOTERForGraphClassification(PreTrainedModel):
         id2label: dict = None,
     ) -> None:
         super().__init__(config=config)
-        self.label2id = label2id if label2id is not None else config.label2id
-        self.id2label = id2label if id2label is not None else config.id2label
+        _l2i = label2id if label2id is not None else config.label2id
+        _i2l = id2label if id2label is not None else config.id2label
+        # config.json ships with null labels; fall back to 400-class range
+        self.label2id = _l2i if _l2i is not None else {str(i): i for i in range(400)}
+        self.id2label = _i2l if _i2l is not None else {i: str(i) for i in range(400)}
         self.num_classes = len(self.label2id)
         self.model = SPOTER(
             num_classes=self.num_classes,
