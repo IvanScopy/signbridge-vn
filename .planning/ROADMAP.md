@@ -95,8 +95,9 @@ Plans:
   2. The transcribed Vietnamese sentence appears as a subtitle in the deaf (bottom) half within a few seconds.
   3. After transcription, the frontend calls `/api/text-to-signs`; matched videos play sequentially from `https://pub-d05ed2185b0a468ab8feb99ef33ab58d.r2.dev/{videoKey}` in the sign-video player area.
   4. While each video plays, the current word is shown as a subtitle; unmatched words display the text with a "(không có ký hiệu)" annotation and the player skips them without halting the queue.
-**Plans:** TBD
-**UI hint:** yes
+**Plans:** 1 plan
+Plans:
+- [ ] 04-01-PLAN.md — AudioRecorder hook + SignVideoPlayer + full Flow B wiring (App.tsx, HearingHalf, DeafHalf) + human smoke test (SPEECH-02, DICT-03)
 
 ### Phase 5: TTS + Polish + Defense Prep
 **Goal:** Full TTS endpoint with offline fallback, About page, and a defense-ready demo build that runs fully offline with backup videos.
@@ -120,7 +121,7 @@ Plans:
 | 1. Flow A Backend (Sign → Text) | 0/2 | Planned | - |
 | 2. Flow A Frontend (Camera + Predictions UI) | 0/2 | Planned | - |
 | 3. Dictionary + Speech Backend | 0/2 | Planned | - |
-| 4. Flow B Frontend (Mic + Sign Video Player) | 0/0 | Not started | - |
+| 4. Flow B Frontend (Mic + Sign Video Player) | 0/1 | Planned | - |
 | 5. TTS + Polish + Defense Prep | 0/0 | Not started | - |
 
 ## Coverage Summary
@@ -151,3 +152,4 @@ Plans:
 *Phase 0 plans created: 2026-05-24*
 *Phase 1 plans created: 2026-05-24*
 *Phase 2 plans created: 2026-05-24*
+*Phase 4 plans created: 2026-05-24*
