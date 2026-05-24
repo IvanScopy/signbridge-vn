@@ -80,7 +80,10 @@ Plans:
   3. `POST /api/speech-to-text` with a 3-second Vietnamese wav/webm/opus blob returns `{ text, latency_ms }` with sensible Vietnamese transcription, using PhoWhisper-small lazy-loaded via `transformers.pipeline`.
   4. `POST /api/text-to-signs` with `{ text: "địa chỉ tôi" }` returns `{ tokens: [{ word, videoUrl|null }, …], unmatched: […] }` after lowercase + strip-punctuation + whitespace-split tokenization, with `region='B'` hardcoded in the SQL lookup.
   5. The `signs` table has indexes on `vietnamese_text` and `region` (per §5.4); the schema matches §5.4 exactly (no `conversations` table).
-**Plans:** TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 03-01-PLAN.md — DB layer (signs table + indexes) + import_dictionary.py + GET /api/dictionary/{slug} (INFRA-04, INFRA-05, DICT-02)
+- [ ] 03-02-PLAN.md — whisper_service.py + POST /api/speech-to-text + POST /api/text-to-signs + phase3_smoke.py (SPEECH-01, DICT-01)
 
 ### Phase 4: Flow B Frontend (Mic + Sign Video Player)
 **Goal:** Hearing user can press the mic button, speak Vietnamese, and watch the matched dictionary videos play sequentially in the deaf half with per-word subtitles.
@@ -116,7 +119,7 @@ Plans:
 | 0. Environment & Model Smoke Test | 0/2 | Planned | - |
 | 1. Flow A Backend (Sign → Text) | 0/2 | Planned | - |
 | 2. Flow A Frontend (Camera + Predictions UI) | 0/2 | Planned | - |
-| 3. Dictionary + Speech Backend | 0/0 | Not started | - |
+| 3. Dictionary + Speech Backend | 0/2 | Planned | - |
 | 4. Flow B Frontend (Mic + Sign Video Player) | 0/0 | Not started | - |
 | 5. TTS + Polish + Defense Prep | 0/0 | Not started | - |
 
