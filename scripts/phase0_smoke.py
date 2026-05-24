@@ -89,6 +89,8 @@ else:
 
 # SECTION E — Check 4: End-to-end real video (the critical check)
 def _check4():
+    if model is None:
+        raise RuntimeError("SPOTER model not loaded (Check 1 failed) — fix Check 1 before re-running")
     import urllib.request
     import numpy as np
     import mediapipe as mp
@@ -99,7 +101,12 @@ def _check4():
     local_path = "/tmp/smoke_test_video.mp4"
     if not os.path.exists(local_path):
         print("  Downloading Buổi chiều (gloss_id=3) from R2...")
-        urllib.request.urlretrieve(video_url, local_path)
+        try:
+            import shutil, socket
+            with urllib.request.urlopen(video_url, timeout=30) as resp, open(local_path, 'wb') as f:
+                shutil.copyfileobj(resp, f)
+        except Exception as e:
+            raise RuntimeError(f"R2 download failed ({e}) — check internet connection and retry")
 
     # Decode video frames using imageio + PyAV
     frames = list(iio.imiter(local_path, plugin="pyav"))
@@ -237,7 +244,7 @@ def _check5():
             device=0,
         )
         fallback_log.append("PhoWhisper: fp16 on GPU (device=0)")
-    except (RuntimeError, Exception) as e:
+    except RuntimeError as e:
         print(f"  fp16 GPU failed ({e}), trying float32 CPU...")
         pipe = hf_pipeline(
             "automatic-speech-recognition",
@@ -296,7 +303,7 @@ def _check7():
 
     # Verify imageio/PyAV decode works (reuse video from Check 4)
     frames = list(iio.imiter("/tmp/smoke_test_video.mp4", plugin="pyav"))
-    assert len(frames) > 0, "imageio/PyAV could not decode the test video"
+    assert len(frames) >= 10, f"Expected at least 10 frames, got {len(frames)} — /tmp/smoke_test_video.mp4 may be corrupt; delete it and re-run"
     print(f"  imageio decoded {len(frames)} frames from test video")
 
 
