@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+build/
+.vite/
+
+# Models & data (lớn, không commit)
+models/spoter/demo_final/model.safetensors
+models/spoter/demo_final/**/*.safetensors
+data/dictionary/*.csv
+
+# Database
+*.db
+*.sqlite
+
+# TTS cache
+static/tts_cache/
+assets/tts_cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# HuggingFace cache (nếu lỡ tạo trong project)
+.cache/
+
+# Backup
+*.bak
+*.backup
