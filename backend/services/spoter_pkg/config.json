@@ -1,0 +1,34 @@
+{
+  "arch": "spoter",
+  "architectures": [
+    "SPOTERForGraphClassification"
+  ],
+  "auto_map": {
+    "AutoConfig": "configuration.SPOTERConfig",
+    "AutoModel": "modelling.SPOTERForGraphClassification"
+  },
+  "block_size": 41,
+  "bone_stream": false,
+  "depth": 4,
+  "drop_layers": 2,
+  "graph": "wlasl",
+  "groups": 8,
+  "hidden_dim": 108,
+  "id2label": null,
+  "ignored_weights": [],
+  "in_channels": 2,
+  "inner_dim": 64,
+  "is_vector": false,
+  "label2id": null,
+  "labeling_mode": "spatial",
+  "model_type": "spoter",
+  "motion_stream": false,
+  "num_frames": 70,
+  "num_frozen_layers": 0,
+  "num_points": 54,
+  "pretrained": "DEFAULT",
+  "s_num_heads": 1,
+  "torch_dtype": "float32",
+  "transformers_version": "4.41.2",
+  "window_size": 120
+}

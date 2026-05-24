@@ -1,0 +1,47 @@
+# SignBridge VN — Python backend dependencies
+# Pin versions as of 2026-05-24. DO NOT change without testing.
+# Fallback ladders are documented inline.
+
+# --- Core framework ---
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+aiofiles>=23.2.0
+
+# --- Pose extraction (MediaPipe Holistic legacy API, removed in late 2024) ---
+# Fallback ladder if 0.10.14 fails: try 0.10.18, then 0.10.9
+mediapipe==0.10.14
+
+# --- SPOTER preprocessing ---
+pose-format>=0.3.0
+
+# --- Sign recognition (SPOTER uses HuggingFace PreTrainedModel base) ---
+# Requires transformers 4.41.2+ (config.json was saved with that version)
+transformers>=4.41.2
+accelerate>=0.30.0
+
+# --- PyTorch (CUDA 13.0 — current on this machine) ---
+# If SPOTER modelling.py is incompatible with current torch, downgrade:
+#   pip install torch==2.4.1 --index-url https://download.pytorch.org/whl/cu124
+# The fallback (cu124) works on RTX 3050 because driver 595.71.05 supports CUDA 12.4 back-compat.
+torch>=2.4.1
+torchvision>=0.19.0
+
+# --- Video decode (cv2 lacks vp9 decoder — use imageio or PyAV instead) ---
+imageio[ffmpeg]>=2.34.0
+# Alternatively: av>=12.0.0 (PyAV — same ffmpeg bindings)
+
+# --- Speech to text ---
+# PhoWhisper-small (244M params). Load via transformers.pipeline.
+# fp16 on RTX 3050 4GB — if OOM, fall back to float32 or try PhoWhisper-tiny.
+# No separate install needed — transformers + torch covers this.
+
+# --- Text to speech ---
+edge-tts>=6.1.9
+
+# --- Database ---
+sqlalchemy>=2.0.0
+
+# --- Data utilities ---
+pandas>=2.2.0
+numpy>=1.26.0
