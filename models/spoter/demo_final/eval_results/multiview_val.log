@@ -1,0 +1,46 @@
+/home/ivan/miniconda3/envs/vsl_project/lib/python3.10/site-packages/huggingface_hub/file_download.py:949: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+/home/ivan/Downloads/VSL400/VietnameseSignLanguageRecognition/src/features/hf_builders/visl_400.py:80: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  .apply(lambda x: x.sample(frac=0.5, random_state=42))
+INFO: Loaded visl_400 dataset, 400 classes
+/home/ivan/miniconda3/envs/vsl_project/lib/python3.10/site-packages/torch/nn/modules/transformer.py:144: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.self_attn.batch_first was not True(use batch_first for better inference performance)
+  self.encoder = TransformerEncoder(
+WARNING: Missing keys: 0, Unexpected: 110
+INFO: Model loaded from experiments/spoter_v3.0
+INFO: Running inference on 7089 samples...
+INFO:   500/7089
+INFO:   1000/7089
+INFO:   1500/7089
+INFO:   2000/7089
+INFO:   2500/7089
+INFO:   3000/7089
+INFO:   3500/7089
+INFO:   4000/7089
+INFO:   4500/7089
+INFO:   5000/7089
+INFO:   5500/7089
+INFO:   6000/7089
+INFO:   6500/7089
+INFO:   7000/7089
+
+============================================================
+BASELINE — Single-view evaluation (7089 samples)
+============================================================
+  Top-1 accuracy: 93.17%
+  Top-5 accuracy: 98.67%
+
+============================================================
+MULTI-VIEW FUSION — Late softmax average (4415 unique gestures)
+============================================================
+  Top-1 accuracy: 94.25%
+  Top-5 accuracy: 99.39%
+
+--- Breakdown by number of cams available ---
+  1 cam(s): 3078 gestures | Top-1=93.73% Top-5=99.22%
+  3 cam(s): 1337 gestures | Top-1=95.44% Top-5=99.78%
+
+============================================================
+GAIN FROM FUSION
+============================================================
+  Top-1: 93.17% → 94.25% (+1.07)
+  Top-5: 98.67% → 99.39% (+0.71)

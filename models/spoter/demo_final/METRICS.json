@@ -1,0 +1,103 @@
+{
+  "model": {
+    "name": "SPOTER",
+    "paper": "Bohacek & Hruz - Sign Pose-based Transformer for Word-Level Sign Language Recognition (WACVW 2022)",
+    "dataset": "VSL400 (Vietnamese Sign Language)",
+    "num_classes": 400,
+    "num_params": 5384800,
+    "modality": "pose",
+    "keypoints": 54,
+    "input_format": "T x 54 x 2 (variable T frames, 54 joints, 2D coordinates)"
+  },
+  "training": {
+    "optimizer": "AdamW",
+    "learning_rate": 3e-4,
+    "weight_decay": 1e-4,
+    "warmup_ratio": 0.05,
+    "lr_scheduler_type": "cosine",
+    "num_train_epochs": 80,
+    "per_device_train_batch_size": 1,
+    "gradient_accumulation_steps": 32,
+    "effective_batch_size": 32,
+    "max_grad_norm": 1.0,
+    "label_smoothing_factor": 0.1,
+    "fp16": true,
+    "training_time_hours": 35,
+    "hardware": "NVIDIA RTX 3050 Laptop GPU 4GB"
+  },
+  "data": {
+    "total_samples": 74259,
+    "train_samples": 57243,
+    "val_samples": 7089,
+    "test_samples": 9926,
+    "num_signers": 28,
+    "num_cameras": 3,
+    "split_protocol": "cross-view signer-disjoint",
+    "train_signers": ["001","002","003","004","006","008","010","011","012","013","014","015","016","018","019","020","021","022","023","025","026","027","028"],
+    "val_unique_signers": ["007"],
+    "test_unique_signers": ["024"],
+    "val_test_common_signers": ["009"],
+    "cross_view_signers": {
+      "020": {"train": "cam_1", "val": "cam_2", "test": "cam_3"},
+      "014": {"train": "cam_2", "val": "cam_3", "test": "cam_1"},
+      "015": {"train": "cam_3", "val": "cam_1", "test": "cam_2"}
+    }
+  },
+  "results": {
+    "validation": {
+      "single_view": {
+        "top1": 93.17,
+        "top5": 98.67,
+        "best_epoch": 72
+      },
+      "multi_view_fusion": {
+        "top1": 94.25,
+        "top5": 99.39,
+        "unique_gestures": 4415,
+        "breakdown": {
+          "1_cam_gestures": {"count": 3078, "top1": 93.73, "top5": 99.22},
+          "3_cam_gestures": {"count": 1337, "top1": 95.44, "top5": 99.78}
+        }
+      }
+    },
+    "test": {
+      "single_view": {
+        "top1": 85.68,
+        "top5": 94.46,
+        "f1": 86.05,
+        "precision": 87.38,
+        "recall": 86.17
+      },
+      "multi_view_fusion": {
+        "top1": 89.96,
+        "top5": 97.43,
+        "unique_gestures": 5361,
+        "gain_top1": 4.28,
+        "gain_top5": 2.97,
+        "breakdown": {
+          "1_cam_gestures": {"count": 3078, "top1": 92.85, "top5": 98.67, "note": "Cross-view signers (014/015/020/009)"},
+          "3_cam_gestures": {"count": 2282, "top1": 86.06, "top5": 95.75, "note": "Unseen signer 024"}
+        }
+      }
+    },
+    "paper_comparison": {
+      "paper_test_top1": 96.19,
+      "paper_test_top5": 97.58,
+      "our_test_top1": 89.96,
+      "our_test_top5": 97.43,
+      "top1_gap": -6.23,
+      "top5_gap": -0.15
+    }
+  },
+  "techniques_used": [
+    "Tri-view training (cam_1_2_3)",
+    "Multi-view late fusion at inference",
+    "AdamW optimizer with cosine LR schedule",
+    "Gradient accumulation (effective batch 32)",
+    "Gradient clipping at 1.0",
+    "Label smoothing (epsilon=0.1)",
+    "Mixed precision training (FP16)",
+    "Random augmentation (rotation/shear/scale, p=0.5)",
+    "SPOTER body + hand normalization"
+  ]
+}

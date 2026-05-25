@@ -1,0 +1,29 @@
+---
+config:
+  theme: default
+  flowchart:
+    htmlLabels: true
+---
+flowchart TB
+    subgraph Browser["Browser — Desktop Chrome"]
+        FE["<b>React 18 + TS + Vite</b><br/>TailwindCSS + shadcn/ui<br/>───<br/>HearingHalf · DeafHalf<br/>CameraRecorder · AudioRecorder<br/>SignVideoPlayer · About"]
+    end
+    subgraph Server["Local server (uvicorn)"]
+        BE["<b>FastAPI + Python 3.10+</b><br/>───<br/>api/sign.py · api/speech.py<br/>api/tts.py · api/dictionary.py<br/>───<br/>spoter_service · pose_service<br/>whisper_service · tts_service"]
+        DB[("<b>SQLite</b><br/>signbridge.db<br/>signs table")]
+        CACHE["static/tts_cache/<br/>400 cached mp3 files"]
+        SPOTER["<b>SPOTER checkpoint</b><br/>model.safetensors<br/>(pre-trained, frozen)"]
+        BE --- DB
+        BE --- CACHE
+        BE --- SPOTER
+    end
+    R2[("<b>Cloudflare R2</b><br/>video CDN<br/>~4,000 sign clips")]
+    FE -- "HTTP / JSON / multipart<br/>(fetch API)" --> BE
+    FE -- "GET video<br/>(public URL)" --> R2
+    BE -. "(no R2 access<br/>from backend)" .-> R2
+    classDef fe fill:#dbeafe,stroke:#1d4ed8;
+    classDef be fill:#fef3c7,stroke:#a16207;
+    classDef ext fill:#fce7f3,stroke:#a21caf;
+    class FE fe
+    class BE,DB,CACHE,SPOTER be
+    class R2 ext

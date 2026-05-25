@@ -1,0 +1,54 @@
+---
+config:
+  theme: default
+  flowchart:
+    htmlLabels: true
+---
+flowchart LR
+    subgraph FE["Frontend — React"]
+        App["App.tsx"]
+        HH["HearingHalf.tsx"]
+        DH["DeafHalf.tsx"]
+        CR["CameraRecorder.tsx"]
+        AR["AudioRecorder.tsx"]
+        SVP["SignVideoPlayer.tsx"]
+        AB["About.tsx"]
+        API["lib/api.ts<br/>(fetch wrappers)"]
+        App --> HH
+        App --> DH
+        DH --> CR
+        HH --> AR
+        DH --> SVP
+        App --> AB
+        HH --> API
+        DH --> API
+    end
+    subgraph BE["Backend — FastAPI"]
+        Main["main.py<br/>(CORS + router mount)"]
+        SignR["api/sign.py"]
+        SpeechR["api/speech.py"]
+        TtsR["api/tts.py"]
+        DictR["api/dictionary.py"]
+        PoseSvc["services/<br/>pose_service.py"]
+        SpoterSvc["services/<br/>spoter_service.py"]
+        WhSvc["services/<br/>whisper_service.py"]
+        TtsSvc["services/<br/>tts_service.py"]
+        DbLayer["db/database.py<br/>db/models.py"]
+        Main --> SignR
+        Main --> SpeechR
+        Main --> TtsR
+        Main --> DictR
+        SignR --> PoseSvc
+        SignR --> SpoterSvc
+        SpeechR --> WhSvc
+        TtsR --> TtsSvc
+        DictR --> DbLayer
+    end
+    API -- "/api/sign-to-text" --> SignR
+    API -- "/api/speech-to-text" --> SpeechR
+    API -- "/api/tts" --> TtsR
+    API -- "/api/text-to-signs<br/>/api/dictionary/{slug}" --> DictR
+    classDef fe fill:#dbeafe,stroke:#1d4ed8;
+    classDef be fill:#fef3c7,stroke:#a16207;
+    class App,HH,DH,CR,AR,SVP,AB,API fe
+    class Main,SignR,SpeechR,TtsR,DictR,PoseSvc,SpoterSvc,WhSvc,TtsSvc,DbLayer be

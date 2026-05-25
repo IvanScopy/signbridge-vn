@@ -1,0 +1,60 @@
+---
+config:
+  theme: default
+  flowchart:
+    htmlLabels: true
+---
+flowchart TB
+    Root["📁 signbridge-vn/"]
+    BE["📁 backend/"]
+    FE["📁 frontend/"]
+    SC["📁 scripts/"]
+    DT["📁 data/dictionary/"]
+    MD["📁 models/spoter/demo_final/"]
+    DB["📁 defense_backup/"]
+    Doc1["📄 PROJECT_SPEC.md"]
+    Doc2["📄 README.md"]
+    Root --- BE
+    Root --- FE
+    Root --- SC
+    Root --- DT
+    Root --- MD
+    Root --- DB
+    Root --- Doc1
+    Root --- Doc2
+    BE_main["📄 main.py"]
+    BE_api["📁 api/<br/>(sign · speech · tts · dictionary)"]
+    BE_svc["📁 services/<br/>(spoter_pkg · pose · whisper · tts)"]
+    BE_db["📁 db/<br/>(database.py · models.py)"]
+    BE_static["📁 static/tts_cache/<br/>(~400 mp3 files)"]
+    BE_req["📄 requirements.txt"]
+    BE_sqlite["📄 signbridge.db"]
+    BE --- BE_main
+    BE --- BE_api
+    BE --- BE_svc
+    BE --- BE_db
+    BE --- BE_static
+    BE --- BE_req
+    BE --- BE_sqlite
+    FE_pkg["📄 package.json + vite.config.ts"]
+    FE_src["📁 src/<br/>(App.tsx · components/ · lib/ · pages/)"]
+    FE_pub["📁 public/"]
+    FE --- FE_pkg
+    FE --- FE_src
+    FE --- FE_pub
+    SC_a["📄 phase0_smoke.py"]
+    SC_b["📄 import_dictionary.py"]
+    SC_c["📄 pregenerate_tts.py"]
+    SC --- SC_a
+    SC --- SC_b
+    SC --- SC_c
+    DT_csv["📄 vsl-4362.csv (~4k entries)"]
+    DT --- DT_csv
+    MD_files["📄 model.safetensors (25MB)<br/>configuration.py · modelling.py<br/>config.json · train.yaml"]
+    MD --- MD_files
+    classDef root fill:#fef3c7,stroke:#a16207,stroke-width:2px;
+    classDef dir fill:#dbeafe,stroke:#1d4ed8;
+    classDef file fill:#f1f5f9,stroke:#475569;
+    class Root root
+    class BE,FE,SC,DT,MD,DB dir
+    class Doc1,Doc2,BE_main,BE_api,BE_svc,BE_db,BE_static,BE_req,BE_sqlite,FE_pkg,FE_src,FE_pub,SC_a,SC_b,SC_c,DT_csv,MD_files file

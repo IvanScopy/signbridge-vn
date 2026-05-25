@@ -1,0 +1,22 @@
+---
+config:
+  theme: default
+  flowchart:
+    htmlLabels: true
+---
+flowchart TB
+    Start(["POST /api/sign-to-text<br/>received webm blob"]) --> Decode["Decode webm to frames<br/>via imageio-ffmpeg or av"]
+    Decode --> Loop["For each frame:<br/>MediaPipe Holistic"]
+    Loop --> PoseT["Pose tensor T x 576 x 3<br/>33 body, 468 face, 42 hands"]
+    PoseT --> Select["Joint select 54 keypoints<br/>12 body + 21 LH + 21 RH<br/>WLASL graph"]
+    Select --> NormB["Body normalize<br/>scale by body bounding box"]
+    NormB --> NormH["Hand normalize<br/>each hand anchored at wrist"]
+    NormH --> Shift["Shift minus 0.5<br/>range -0.5 to 0.5<br/>final tensor T x 54 x 2"]
+    Shift --> Forward[SPOTER forward pass]
+    Forward --> Softmax["Softmax over 400 classes<br/>argsort to top-K"]
+    Softmax --> Latency[Compute latency_ms]
+    Latency --> Return(["Return JSON:<br/>gloss, top_k, latency_ms"])
+    classDef proc fill:#dbeafe,stroke:#1d4ed8;
+    classDef endpt fill:#fef3c7,stroke:#a16207;
+    class Decode,Loop,PoseT,Select,NormB,NormH,Shift,Forward,Softmax,Latency proc
+    class Start,Return endpt

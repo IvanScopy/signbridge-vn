@@ -41,3 +41,8 @@ Thumbs.db
 # Backup
 *.bak
 *.backup
+.gstack/
+
+# Local tool indexes / generated document workdirs
+.codegraph/
+docs/report/work/unpacked/

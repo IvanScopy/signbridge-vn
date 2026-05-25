@@ -1,0 +1,25 @@
+---
+config:
+  theme: default
+  flowchart:
+    htmlLabels: true
+---
+flowchart LR
+    DeafUser(["🧏 Deaf User"])
+    HearingUser(["👂 Hearing User"])
+    subgraph System["SignBridge VN"]
+        UC1(["UC-01<br/>Record sign clip"])
+        UC2(["UC-02<br/>View top-3 predictions"])
+        UC3(["UC-03<br/>Hear TTS audio"])
+        UC4(["UC-04<br/>Speak Vietnamese sentence"])
+        UC5(["UC-05<br/>Watch sign-video sequence"])
+    end
+    DeafUser --- UC1
+    HearingUser --- UC2
+    HearingUser --- UC3
+    HearingUser --- UC4
+    DeafUser --- UC5
+    classDef actor fill:#fef3c7,stroke:#a16207,stroke-width:2px;
+    classDef uc fill:#dbeafe,stroke:#1d4ed8;
+    class DeafUser,HearingUser actor
+    class UC1,UC2,UC3,UC4,UC5 uc
