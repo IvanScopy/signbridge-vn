@@ -29,8 +29,12 @@ export default function App() {
   // from handleBlobReady — keeps identity stable for clarity.
   const playAudio = useCallback((url: string) => {
     const audio = new Audio(url)
+    const revoke = () => URL.revokeObjectURL(url)
+    audio.addEventListener('ended', revoke, { once: true })
+    audio.addEventListener('error', revoke, { once: true })
     audio.play().catch((e) => {
       console.warn('[App] Audio play() failed (browser autoplay policy):', e)
+      revoke()
     })
   }, [])
 
