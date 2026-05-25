@@ -33,15 +33,15 @@ def test_a_speech_to_text():
     print(f"[PASS] Test A: speech-to-text returned text={data['text']!r}, latency={data['latency_ms']}ms")
 
 
-def test_b_text_to_signs_buoi_chieu():
-    resp = requests.post(f"{SERVER}/api/text-to-signs", json={"text": "Buổi chiều"}, timeout=30)
+def test_b_text_to_signs_phrase():
+    resp = requests.post(f"{SERVER}/api/text-to-signs", json={"text": "bạn muốn xem"}, timeout=30)
     assert resp.status_code == 200, f"Expected 200, got {resp.status_code}: {resp.text}"
     data = resp.json()
     assert "tokens" in data, "Missing 'tokens' key"
-    assert len(data["tokens"]) == 2, f"Expected 2 tokens, got {len(data['tokens'])}"
+    assert len(data["tokens"]) == 3, f"Expected 3 tokens, got {len(data['tokens'])}"
     matched = [t for t in data["tokens"] if t["videoUrl"] is not None]
-    assert len(matched) >= 1, "Expected at least 1 matched videoUrl for 'Buổi chiều'"
-    print(f"[PASS] Test B: text-to-signs 'Buổi chiều' -> {data}")
+    assert len(matched) >= 1, "Expected at least 1 matched videoUrl for 'bạn muốn xem'"
+    print(f"[PASS] Test B: text-to-signs 'bạn muốn xem' -> {data}")
 
 
 def test_c_diacritics_dia_chi_toi():
@@ -56,7 +56,7 @@ def test_c_diacritics_dia_chi_toi():
 
 if __name__ == "__main__":
     test_a_speech_to_text()
-    test_b_text_to_signs_buoi_chieu()
+    test_b_text_to_signs_phrase()
     test_c_diacritics_dia_chi_toi()
     print("ALL PHASE 3 SMOKE TESTS PASSED")
     sys.exit(0)
