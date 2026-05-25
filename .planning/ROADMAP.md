@@ -13,8 +13,8 @@
 
 - [x] **Phase 0: Environment & Model Smoke Test** — Prove SPOTER + MediaPipe + pose-format + PhoWhisper + edge-tts + ffmpeg all work on this machine before any app code is written. (completed 2026-05-24)
 - [x] **Phase 1: Flow A Backend (Sign → Text)** — FastAPI skeleton + `/api/sign-to-text` runs MediaPipe → SPOTER on a webm clip and returns top-K. (completed 2026-05-25)
-- [ ] **Phase 2: Flow A Frontend (Camera + Predictions UI)** — Split-screen React UI with rotated top half; user records a sign and sees top-3 predictions in the hearing half.
-- [ ] **Phase 3: Dictionary + Speech Backend (Flow B backend)** — SQLite signs table imported from CSV; `/api/speech-to-text` (PhoWhisper) + `/api/text-to-signs` + `/api/dictionary/{slug}`.
+- [x] **Phase 2: Flow A Frontend (Camera + Predictions UI)** — Split-screen React UI with rotated top half; user records a sign and sees top-3 predictions in the hearing half. (completed 2026-05-25)
+- [x] **Phase 3: Dictionary + Speech Backend (Flow B backend)** — SQLite signs table imported from CSV; `/api/speech-to-text` (PhoWhisper) + `/api/text-to-signs` + `/api/dictionary/{slug}`. (completed 2026-05-25)
 - [ ] **Phase 4: Flow B Frontend (Mic + Sign Video Player)** — Mic recording flow: speak Vietnamese → see transcript → matched dictionary videos play sequentially from R2.
 - [ ] **Phase 5: TTS + Polish + Defense Prep** — TTS endpoint with cached fallback, About page, defense backups, offline verification, README.
 
@@ -80,10 +80,10 @@ Plans:
   3. `POST /api/speech-to-text` with a 3-second Vietnamese wav/webm/opus blob returns `{ text, latency_ms }` with sensible Vietnamese transcription, using PhoWhisper-small lazy-loaded via `transformers.pipeline`.
   4. `POST /api/text-to-signs` with `{ text: "địa chỉ tôi" }` returns `{ tokens: [{ word, videoUrl|null }, …], unmatched: […] }` after lowercase + strip-punctuation + whitespace-split tokenization, with `region='B'` hardcoded in the SQL lookup.
   5. The `signs` table has indexes on `vietnamese_text` and `region` (per §5.4); the schema matches §5.4 exactly (no `conversations` table).
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 Plans:
-- [ ] 03-01-PLAN.md — DB layer (signs table + indexes) + import_dictionary.py + GET /api/dictionary/{slug} (INFRA-04, INFRA-05, DICT-02)
-- [ ] 03-02-PLAN.md — whisper_service.py + POST /api/speech-to-text + POST /api/text-to-signs + phase3_smoke.py (SPEECH-01, DICT-01)
+- [x] 03-01-PLAN.md — DB layer (signs table + indexes) + import_dictionary.py + GET /api/dictionary/{slug} (INFRA-04, INFRA-05, DICT-02)
+- [x] 03-02-PLAN.md — whisper_service.py + POST /api/speech-to-text + POST /api/text-to-signs + phase3_smoke.py (SPEECH-01, DICT-01)
 
 ### Phase 4: Flow B Frontend (Mic + Sign Video Player)
 **Goal:** Hearing user can press the mic button, speak Vietnamese, and watch the matched dictionary videos play sequentially in the deaf half with per-word subtitles.
