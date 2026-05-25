@@ -12,7 +12,11 @@ CACHE_PATH = "/tmp/phase1_smoke_video.mp4"
 def download_video():
     if not os.path.exists(CACHE_PATH):
         print("Downloading test video from R2 ...")
-        urllib.request.urlretrieve(VIDEO_URL, CACHE_PATH)
+        # R2's Cloudflare edge blocks Python's default urllib User-Agent (403).
+        req = urllib.request.Request(VIDEO_URL, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=30) as resp, open(CACHE_PATH, "wb") as f:
+            import shutil
+            shutil.copyfileobj(resp, f)
         print(f"Saved to {CACHE_PATH}")
     else:
         print(f"Using cached video at {CACHE_PATH}")
