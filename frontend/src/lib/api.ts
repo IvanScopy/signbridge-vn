@@ -26,7 +26,7 @@ export async function postSignToText(blob: Blob): Promise<SignToTextResponse> {
 }
 
 // POST top-1 gloss text to /api/tts and return an audio object URL for playback.
-// Returns null on 501 (Phase 5 stub) or any error — caller shows "(TTS chua san sang)" label.
+// Returns blob URL on 200; null on 501 (pre-Phase-5 stub), 503 (no cached mp3), or any error.
 export async function postTts(text: string): Promise<string | null> {
   try {
     const res = await fetch(`${API_BASE}/api/tts`, {
@@ -34,18 +34,20 @@ export async function postTts(text: string): Promise<string | null> {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text }),
     })
+    if (res.ok) {
+      const audioBlob = await res.blob()
+      return URL.createObjectURL(audioBlob)
+    }
     if (res.status === 501) {
-      // TTS endpoint is a stub until Phase 5 — degrade gracefully.
-      console.warn('[api.postTts] /api/tts returned 501 — TTS not yet implemented (Phase 5). Skipping audio.')
+      console.warn('[api.postTts] /api/tts returned 501 — Phase 5 backend not deployed. Skipping audio.')
       return null
     }
-    if (!res.ok) {
-      console.error('[api.postTts] Unexpected error:', res.status)
+    if (res.status === 503) {
+      console.warn('[api.postTts] /api/tts returned 503 — no cached mp3 for this text. Skipping audio.')
       return null
     }
-    // Backend streams audio/mpeg — create a blob URL for the <audio> element.
-    const audioBlob = await res.blob()
-    return URL.createObjectURL(audioBlob)
+    console.warn('[api.postTts] Unexpected status:', res.status)
+    return null
   } catch (err) {
     console.error('[api.postTts] Fetch failed:', err)
     return null

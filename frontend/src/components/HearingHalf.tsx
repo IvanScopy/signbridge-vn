@@ -5,7 +5,7 @@ import type { SignToTextResponse } from '@/lib/api'
 type HearingHalfProps = {
   // Prediction state — null until the first successful sign-to-text call
   prediction: SignToTextResponse | null
-  // Whether TTS is available — false while /api/tts returns 501
+  // Whether TTS audio is available — false on 501 (stub) or 503 (no cached mp3 for this text)
   ttsAvailable: boolean
   // Phase 4 will wire these — Phase 2 leaves them as visual placeholders
   onMicClick?: () => void
@@ -68,7 +68,7 @@ export function HearingHalf({ prediction, ttsAvailable, onMicClick, speechSubtit
 
       {/* TTS status tag — visible only when TTS is unavailable (Phase 5 stub) */}
       {!ttsAvailable && prediction && (
-        <p className="text-xs text-center text-muted-foreground">(TTS chưa sẵn sàng)</p>
+        <p className="text-xs text-center text-muted-foreground">(không có audio)</p>
       )}
 
       {/* Mic button — Phase 4 wires onMicClick + micStatus */}
