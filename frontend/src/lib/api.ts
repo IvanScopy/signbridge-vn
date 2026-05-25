@@ -20,7 +20,7 @@ export async function postSignToText(blob: Blob): Promise<SignToTextResponse> {
   })
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: `HTTP ${res.status}` }))
-    throw new Error(err.error || `HTTP ${res.status}`)
+    throw new Error(err.detail || err.error || `HTTP ${res.status}`)
   }
   return res.json()
 }
