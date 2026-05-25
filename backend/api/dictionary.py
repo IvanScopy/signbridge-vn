@@ -1,5 +1,5 @@
 import re
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
@@ -27,6 +27,30 @@ def get_dictionary_entry(slug: str, db: Session = Depends(get_db)):
     }
 
 @router.post("/text-to-signs")
-async def text_to_signs():
-    # Real implementation in Plan 03-02.
-    return JSONResponse(status_code=501, content={"error": "Not implemented — Plan 03-02"})
+def text_to_signs(text: str = Body(..., embed=True), db: Session = Depends(get_db)):
+    """
+    Tokenize Vietnamese text and look up each token in the signs table (region='B' HARDCODED).
+    Returns { tokens: [{ word, videoUrl|null }], unmatched: [str] }.
+    """
+    # Step 1: lowercase (Python str.lower() preserves Vietnamese diacritics)
+    cleaned = text.lower()
+    # Step 2: strip punctuation — keep Unicode word chars and spaces; remove ,.!?;:"' etc.
+    cleaned = re.sub(r'[^\w\s]', '', cleaned)
+    # Step 3: split on whitespace
+    tokens = cleaned.split()
+
+    result_tokens = []
+    unmatched = []
+
+    for word in tokens:
+        sign = db.query(Sign).filter(
+            Sign.vietnamese_text == word,
+            Sign.region == 'B'
+        ).first()
+
+        video_url = sign.video_url if sign else None
+        result_tokens.append({"word": word, "videoUrl": video_url})
+        if video_url is None:
+            unmatched.append(word)
+
+    return {"tokens": result_tokens, "unmatched": unmatched}
