@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-last_updated: "2026-05-25T21:30:00.000Z"
+last_updated: "2026-05-25T23:00:00.000Z"
 progress:
   total_phases: 6
   completed_phases: 5
-  total_plans: 12
-  completed_plans: 9
-  percent: 83
+  total_plans: 15
+  completed_plans: 14
+  percent: 93
 ---
 
 # STATE.md — SignBridge VN
@@ -28,12 +28,12 @@ progress:
 
 ## Current Position
 
-Phase: 04 — COMPLETE
-Plan: 04-01 complete
+Phase: 05 — CODE COMPLETE (awaiting human runtime checkpoints)
+Plans: 05-01, 05-02, 05-03 all code-complete
 
-- **Phase:** 05 — TTS + Polish + Defense Prep (not started)
-- **Status:** Phase 04 complete; Flow B frontend (mic → PhoWhisper → dictionary → R2 sign-video sequential playback) wired and manually verified end-to-end in desktop Chrome. Both Flow A (camera → SPOTER → top-3) and Flow B (mic → speech-to-signs) now demonstrable on one page.
-- **Progress:** ████████░░ 83% (5/6 phases complete)
+- **Phase:** 05 — TTS + Polish + Defense Prep (code-complete; runtime checkpoints pending)
+- **Status:** All Phase 5 code shipped across 5 commits (`ca9fb30`, `caa3c1f`, `4b63fba`, `ed983b0`, `b5f79fb`). Real `/api/tts` endpoint live with edge-tts + gloss-keyed mp3 cache fallback; frontend plays audio on 200 and shows "(không có audio)" on 503; pregenerate + warmup scripts ready; About dialog filled with VSL400 stats/citation/limitation; hidden Ctrl+Shift+U upload fallback wired through existing `handleBlobReady` pipeline; README + `defense_backup/` scaffold in place. tsc clean, backend imports clean (400 glosses loaded), both scripts parse. Awaiting user-run runtime checkpoints (pre-generate TTS cache, warm HF/MediaPipe caches, record backup videos, offline test, Definition of Done walkthrough).
+- **Progress:** █████████░ 93% (5/6 phases complete; phase 6 = post-code defense prep checkpoints)
 
 ## Phase Roster
 
@@ -44,7 +44,7 @@ Plan: 04-01 complete
 | 2 | Flow A Frontend (Camera + Predictions UI) | Complete |
 | 3 | Dictionary + Speech Backend | Complete |
 | 4 | Flow B Frontend (Mic + Sign Video Player) | Complete |
-| 5 | TTS + Polish + Defense Prep | Not started |
+| 5 | TTS + Polish + Defense Prep | Code complete; awaiting human runtime checkpoints |
 
 ## Performance Metrics
 
