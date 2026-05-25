@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-last_updated: "2026-05-25T18:30:00.000Z"
+last_updated: "2026-05-25T21:30:00.000Z"
 progress:
   total_phases: 6
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 12
-  completed_plans: 8
-  percent: 67
+  completed_plans: 9
+  percent: 83
 ---
 
 # STATE.md — SignBridge VN
@@ -28,12 +28,12 @@ progress:
 
 ## Current Position
 
-Phase: 03 — COMPLETE
-Plan: both 03-01 and 03-02 complete
+Phase: 04 — COMPLETE
+Plan: 04-01 complete
 
-- **Phase:** 04 — Flow B Frontend (Mic + Sign Video Player) (not started)
-- **Status:** Phase 03 complete; Flow B backend (PhoWhisper transcription + dictionary lookup + text-to-signs tokenization with region='B' hardcoded) wired and verified end-to-end via `scripts/phase3_smoke.py`
-- **Progress:** ███████░░░ 67% (4/6 phases complete)
+- **Phase:** 05 — TTS + Polish + Defense Prep (not started)
+- **Status:** Phase 04 complete; Flow B frontend (mic → PhoWhisper → dictionary → R2 sign-video sequential playback) wired and manually verified end-to-end in desktop Chrome. Both Flow A (camera → SPOTER → top-3) and Flow B (mic → speech-to-signs) now demonstrable on one page.
+- **Progress:** ████████░░ 83% (5/6 phases complete)
 
 ## Phase Roster
 
@@ -43,7 +43,7 @@ Plan: both 03-01 and 03-02 complete
 | 1 | Flow A Backend (Sign → Text) | Complete |
 | 2 | Flow A Frontend (Camera + Predictions UI) | Complete |
 | 3 | Dictionary + Speech Backend | Complete |
-| 4 | Flow B Frontend (Mic + Sign Video Player) | Not started |
+| 4 | Flow B Frontend (Mic + Sign Video Player) | Complete |
 | 5 | TTS + Polish + Defense Prep | Not started |
 
 ## Performance Metrics
