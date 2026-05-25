@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-last_updated: "2026-05-25T04:17:44.765Z"
+status: in_progress
+last_updated: "2026-05-25T12:00:00.000Z"
 progress:
   total_phases: 6
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 12
-  completed_plans: 4
-  percent: 33
+  completed_plans: 6
+  percent: 50
 ---
 
 # STATE.md — SignBridge VN
@@ -28,21 +28,20 @@ progress:
 
 ## Current Position
 
-Phase: 01 — COMPLETE
-Plan: 1 of 2
+Phase: 02 — COMPLETE
+Plan: both 02-01 and 02-02 complete
 
-- **Phase:** 0 — Environment & Model Smoke Test (not started)
-- **Plan:** none yet (no plans generated)
-- **Status:** Phase 01 complete
-- **Progress:** ░░░░░░░░░░ 0% (0/6 phases complete)
+- **Phase:** 03 — Dictionary + Speech Backend (not started)
+- **Status:** Phase 02 complete; Flow A end-to-end pipeline (camera → /api/sign-to-text → top-3 → TTS attempt) wired and verified
+- **Progress:** ████░░░░░░ 50% (3/6 phases complete)
 
 ## Phase Roster
 
 | # | Phase | Status |
 |---|-------|--------|
-| 0 | Environment & Model Smoke Test | Not started (HARD GATE) |
-| 1 | Flow A Backend (Sign → Text) | Not started |
-| 2 | Flow A Frontend (Camera + Predictions UI) | Not started |
+| 0 | Environment & Model Smoke Test | Complete |
+| 1 | Flow A Backend (Sign → Text) | Complete |
+| 2 | Flow A Frontend (Camera + Predictions UI) | Complete |
 | 3 | Dictionary + Speech Backend | Not started |
 | 4 | Flow B Frontend (Mic + Sign Video Player) | Not started |
 | 5 | TTS + Polish + Defense Prep | Not started |
