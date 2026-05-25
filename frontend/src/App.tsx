@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -42,6 +42,20 @@ export default function App() {
       console.warn('[App] Audio play() failed (browser autoplay policy):', e)
       revoke()
     })
+  }, [])
+
+  // Hidden debug fallback: Ctrl+Shift+U opens a file picker that posts a pre-recorded
+  // .webm through the SAME pipeline as live camera. For defense day camera-fail backup.
+  const uploadInputRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toUpperCase() === 'U') {
+        e.preventDefault()
+        uploadInputRef.current?.click()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
   // Called by useCameraRecorder after recording stops and Blob is assembled.
@@ -205,6 +219,20 @@ export default function App() {
         </div>
 
       </div>
+
+      <input
+        ref={uploadInputRef}
+        type="file"
+        accept="video/webm"
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          if (file) {
+            e.target.value = ''
+            handleBlobReady(file)
+          }
+        }}
+      />
     </div>
   )
 }
