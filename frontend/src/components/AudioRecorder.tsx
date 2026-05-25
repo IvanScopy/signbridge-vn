@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback } from 'react'
+import { useRef, useState, useCallback, useEffect } from 'react'
 
 type MicStatus = 'idle' | 'recording' | 'processing'
 
@@ -27,12 +27,18 @@ export function useAudioRecorder(
   const [micStatus, setMicStatus] = useState<MicStatus>('idle')
   const [micError, setMicError] = useState<string | null>(null)
 
+  const onBlobReadyRef = useRef(onBlobReady)
+  useEffect(() => {
+    onBlobReadyRef.current = onBlobReady
+  }, [onBlobReady])
+
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
   const streamRef = useRef<MediaStream | null>(null)
 
   async function initMic(): Promise<MediaStream | null> {
     if (streamRef.current) return streamRef.current
+    setMicError(null)
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: true,
@@ -72,7 +78,7 @@ export function useAudioRecorder(
       recorder.onstop = () => {
         const blob = new Blob(chunksRef.current, { type: mime })
         console.log('[AudioRecorder] Recording stopped. Blob size:', blob.size, 'bytes')
-        onBlobReady(blob)
+        onBlobReadyRef.current(blob)
       }
 
       recorder.onerror = (e: any) => {
@@ -83,7 +89,7 @@ export function useAudioRecorder(
       recorder.start(250)
       setMicStatus('recording')
     }
-  }, [micStatus, onBlobReady])
+  }, [micStatus])
 
   return {
     micStatus,

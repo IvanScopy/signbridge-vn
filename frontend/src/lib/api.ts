@@ -70,7 +70,7 @@ export type TextToSignsResponse = {
 export async function postSpeechToText(blob: Blob): Promise<SpeechToTextResponse> {
   const form = new FormData()
   form.append('audio', blob, 'recording.webm')
-  const res = await fetch('http://localhost:8000/api/speech-to-text', {
+  const res = await fetch(`${API_BASE}/api/speech-to-text`, {
     method: 'POST',
     body: form,
   })
@@ -82,7 +82,7 @@ export async function postSpeechToText(blob: Blob): Promise<SpeechToTextResponse
 }
 
 export async function postTextToSigns(text: string): Promise<TextToSignsResponse> {
-  const res = await fetch('http://localhost:8000/api/text-to-signs', {
+  const res = await fetch(`${API_BASE}/api/text-to-signs`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text }),
