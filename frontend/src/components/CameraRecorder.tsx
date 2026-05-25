@@ -35,6 +35,11 @@ export function useCameraRecorder(
   const [recordingStatus, setRecordingStatus] = useState<RecordingStatus>('idle')
   const [cameraError, setCameraError] = useState<string | null>(null)
 
+  // Stash the latest onBlobReady in a ref so toggleRecording stays referentially
+  // stable across App renders even when the caller passes an inline function.
+  const onBlobReadyRef = useRef(onBlobReady)
+  onBlobReadyRef.current = onBlobReady
+
   // Refs for MediaRecorder and chunk accumulation — not state because updates
   // don't need to trigger re-renders.
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
@@ -47,6 +52,7 @@ export function useCameraRecorder(
   // Called once on first toggle if stream not yet acquired.
   async function initCamera(): Promise<MediaStream | null> {
     if (streamRef.current) return streamRef.current
+    setCameraError(null)
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: true,
@@ -93,7 +99,7 @@ export function useCameraRecorder(
         // All chunks collected; build the Blob and hand it to App.tsx.
         const blob = new Blob(chunksRef.current, { type: mime })
         console.log('[CameraRecorder] Recording stopped. Blob size:', blob.size, 'bytes')
-        onBlobReady(blob)
+        onBlobReadyRef.current(blob)
         // Status will be set back to idle by App.tsx via setStatusIdle after the API call completes.
       }
 
@@ -109,7 +115,7 @@ export function useCameraRecorder(
       setRecordingStatus('recording')
     }
     // If status is 'processing', button is disabled — this branch is never reached.
-  }, [recordingStatus, onBlobReady])
+  }, [recordingStatus])
 
   const setStatusIdle = useCallback(() => {
     setRecordingStatus('idle')
