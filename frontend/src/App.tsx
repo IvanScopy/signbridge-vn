@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState, useCallback } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -10,21 +10,70 @@ import {
 import { HearingHalf } from '@/components/HearingHalf'
 import { DeafHalf } from '@/components/DeafHalf'
 import { AboutContent } from '@/pages/About'
+import { useCameraRecorder } from '@/components/CameraRecorder'
+import { postSignToText, postTts } from '@/lib/api'
 import type { SignToTextResponse } from '@/lib/api'
 
 export default function App() {
-  // These state vars will be wired to CameraRecorder in plan 02-02.
-  // Declare them here so HearingHalf and DeafHalf already accept correct props.
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const [recordingStatus, setRecordingStatus] = useState<'idle' | 'recording' | 'processing'>('idle')
+  // Prediction result from the last completed sign-to-text call.
   const [prediction, setPrediction] = useState<SignToTextResponse | null>(null)
+
+  // TTS availability flag — false until /api/tts returns non-501.
+  // Initialized false because the backend stub returns 501 until Phase 5.
   const [ttsAvailable, setTtsAvailable] = useState<boolean>(false)
 
-  // Placeholder toggle handler — plan 02-02 replaces this with real MediaRecorder logic
-  function handleToggleRecording() {
-    // TODO plan 02-02: wire CameraRecorder
-    console.log('[App] handleToggleRecording called — not wired yet')
+  // Error message shown inline if the sign-to-text pipeline fails.
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+
+  // Play an audio blob URL. Wrapped in useCallback because it's referenced
+  // from handleBlobReady — keeps identity stable for clarity.
+  const playAudio = useCallback((url: string) => {
+    const audio = new Audio(url)
+    audio.play().catch((e) => {
+      console.warn('[App] Audio play() failed (browser autoplay policy):', e)
+    })
+  }, [])
+
+  // Called by useCameraRecorder after recording stops and Blob is assembled.
+  // Main Flow A pipeline:
+  //   1. POST blob to /api/sign-to-text
+  //   2. Update prediction state (HearingHalf renders top-3)
+  //   3. POST top-1 gloss to /api/tts; play audio or set ttsAvailable=false
+  async function handleBlobReady(blob: Blob) {
+    setErrorMsg(null)
+    try {
+      console.log('[App] Uploading blob to /api/sign-to-text, size:', blob.size)
+      const result = await postSignToText(blob)
+      console.log('[App] Prediction result:', result)
+      setPrediction(result)
+
+      if (result.top_k.length > 0) {
+        const top1Gloss = result.top_k[0][0]
+        const audioUrl = await postTts(top1Gloss)
+        if (audioUrl) {
+          setTtsAvailable(true)
+          playAudio(audioUrl)
+        } else {
+          // TTS not yet available — HearingHalf shows "(TTS chưa sẵn sàng)".
+          setTtsAvailable(false)
+        }
+      }
+    } catch (err: any) {
+      const msg = err?.message ?? 'Unknown error'
+      console.error('[App] Sign-to-text pipeline failed:', err)
+      setErrorMsg(`Lỗi: ${msg}`)
+    } finally {
+      setStatusIdle()
+    }
   }
+
+  const {
+    videoRef,
+    recordingStatus,
+    toggleRecording,
+    cameraError,
+    setStatusIdle,
+  } = useCameraRecorder(handleBlobReady)
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-background">
@@ -46,6 +95,26 @@ export default function App() {
           </DialogContent>
         </Dialog>
       </header>
+
+      {/* Camera permission error — shown inline, no toast library */}
+      {cameraError && (
+        <div
+          data-testid="camera-error"
+          className="px-6 py-2 bg-destructive/10 text-destructive text-sm text-center"
+        >
+          Camera lỗi: {cameraError}
+        </div>
+      )}
+
+      {/* Backend pipeline error */}
+      {errorMsg && (
+        <div
+          data-testid="api-error"
+          className="px-6 py-2 bg-destructive/10 text-destructive text-sm text-center"
+        >
+          {errorMsg}
+        </div>
+      )}
 
       {/* Split screen body */}
       <div className="flex-1 flex flex-col overflow-hidden">
@@ -70,7 +139,7 @@ export default function App() {
           <DeafHalf
             videoRef={videoRef}
             recordingStatus={recordingStatus}
-            onToggleRecording={handleToggleRecording}
+            onToggleRecording={toggleRecording}
           />
         </div>
 
