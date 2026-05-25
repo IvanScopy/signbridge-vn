@@ -5,6 +5,7 @@ from api.sign import router as sign_router
 from api.speech import router as speech_router
 from api.tts import router as tts_router
 from api.dictionary import router as dictionary_router
+from db.database import create_tables
 
 app = FastAPI(
     title="SignBridge VN API",
@@ -25,6 +26,10 @@ app.include_router(sign_router, prefix="/api")
 app.include_router(speech_router, prefix="/api")
 app.include_router(tts_router, prefix="/api")
 app.include_router(dictionary_router, prefix="/api")
+
+@app.on_event("startup")
+def on_startup():
+    create_tables()
 
 @app.get("/api/health")
 def health():
