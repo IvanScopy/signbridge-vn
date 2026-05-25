@@ -74,15 +74,14 @@ def main():
                     status=row_status,
                 ))
 
-            # Flush every BATCH_SIZE rows to bound memory.
+            # Commit every BATCH_SIZE rows to bound memory.
             if (i + 1) % BATCH_SIZE == 0:
-                session.flush()
                 session.commit()
 
         session.commit()
 
         # Summary counts.
-        from sqlalchemy import text, func
+        from sqlalchemy import text
         with session.bind.connect() as c:
             total = c.execute(text("SELECT COUNT(*) FROM signs")).scalar()
             region_b = c.execute(text("SELECT COUNT(*) FROM signs WHERE region='B'")).scalar()
