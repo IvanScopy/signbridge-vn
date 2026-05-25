@@ -107,9 +107,8 @@ export default function App() {
       setSignTokens(signsResult.tokens)
       setPlayerStatus('playing')
     } catch (err: any) {
-      const msg = err?.message ?? 'Unknown error'
       console.error('[App] Flow B pipeline failed:', err)
-      setTranscript(`Lỗi: ${msg}`)
+      setTranscript('Lỗi nhận dạng giọng nói')
     } finally {
       setMicAudioStatusIdle()
     }
@@ -201,7 +200,6 @@ export default function App() {
             onToggleRecording={toggleRecording}
             transcript={transcript}
             signTokens={signTokens}
-            playerStatus={playerStatus}
             onPlayerComplete={() => setPlayerStatus('idle')}
           />
         </div>

@@ -13,7 +13,6 @@ type DeafHalfProps = {
   signSubtitle?: string
   transcript?: string
   signTokens?: SignToken[] | null
-  playerStatus?: 'idle' | 'playing'
   onPlayerComplete?: () => void
 }
 
