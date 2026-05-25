@@ -12,7 +12,7 @@
 ## Phases
 
 - [x] **Phase 0: Environment & Model Smoke Test** — Prove SPOTER + MediaPipe + pose-format + PhoWhisper + edge-tts + ffmpeg all work on this machine before any app code is written. (completed 2026-05-24)
-- [ ] **Phase 1: Flow A Backend (Sign → Text)** — FastAPI skeleton + `/api/sign-to-text` runs MediaPipe → SPOTER on a webm clip and returns top-K.
+- [x] **Phase 1: Flow A Backend (Sign → Text)** — FastAPI skeleton + `/api/sign-to-text` runs MediaPipe → SPOTER on a webm clip and returns top-K. (completed 2026-05-25)
 - [ ] **Phase 2: Flow A Frontend (Camera + Predictions UI)** — Split-screen React UI with rotated top half; user records a sign and sees top-3 predictions in the hearing half.
 - [ ] **Phase 3: Dictionary + Speech Backend (Flow B backend)** — SQLite signs table imported from CSV; `/api/speech-to-text` (PhoWhisper) + `/api/text-to-signs` + `/api/dictionary/{slug}`.
 - [ ] **Phase 4: Flow B Frontend (Mic + Sign Video Player)** — Mic recording flow: speak Vietnamese → see transcript → matched dictionary videos play sequentially from R2.
@@ -48,10 +48,10 @@ Plans:
   3. POSTing a 2-second webm of a known sign (test video: `Buổi chiều`, gloss_id=3, R2 key W00366.mp4) to `/api/sign-to-text` returns `{ gloss, top_k: [(gloss, confidence), …], latency_ms }` with the target gloss in `top_k` and `latency_ms` populated. NOTE: Success criterion originally said "Cảm ơn" — corrected to "Buổi chiều" per Phase 0 plan (the actual test artifact confirmed in Phase 0). Will be synced in next roadmap edit.
   4. Gloss assembly is rule-based only — capitalize first word, join with spaces, add period (no neural translation; verifiable by reading `services/spoter_service.py` or whichever module wraps the top-1).
   5. The MediaPipe → 54-keypoint → normalize → SPOTER pipeline lives in `backend/services/pose_service.py` + `backend/services/spoter_service.py` and is reused by the endpoint (no duplicated inference code).
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 Plans:
 - [x] 01-01-PLAN.md — FastAPI scaffold + CORS + health endpoint + five endpoint stubs (INFRA-01, INFRA-02, INFRA-03)
-- [ ] 01-02-PLAN.md — pose_service.py + spoter_service.py + real sign-to-text endpoint + phase1_smoke.py (SIGN-01, SIGN-04)
+- [x] 01-02-PLAN.md — pose_service.py + spoter_service.py + real sign-to-text endpoint + phase1_smoke.py (SIGN-01, SIGN-04)
 
 ### Phase 2: Flow A Frontend (Camera + Predictions UI)
 **Goal:** User can grant camera permission, record a sign with a button toggle, and see top-3 predictions appear in the rotated top half within ~3 seconds.
@@ -121,7 +121,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 0. Environment & Model Smoke Test | 2/2 | Complete   | 2026-05-24 |
-| 1. Flow A Backend (Sign → Text) | 1/2 | In Progress|  |
+| 1. Flow A Backend (Sign → Text) | 2/2 | Complete   | 2026-05-25 |
 | 2. Flow A Frontend (Camera + Predictions UI) | 0/2 | Planned | - |
 | 3. Dictionary + Speech Backend | 0/2 | Planned | - |
 | 4. Flow B Frontend (Mic + Sign Video Player) | 0/1 | Planned | - |
