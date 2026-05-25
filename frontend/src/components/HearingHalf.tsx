@@ -10,9 +10,16 @@ type HearingHalfProps = {
   // Phase 4 will wire these — Phase 2 leaves them as visual placeholders
   onMicClick?: () => void
   speechSubtitle?: string
+  micStatus?: 'idle' | 'recording' | 'processing'
 }
 
-export function HearingHalf({ prediction, ttsAvailable, onMicClick, speechSubtitle }: HearingHalfProps) {
+export function HearingHalf({ prediction, ttsAvailable, onMicClick, speechSubtitle, micStatus }: HearingHalfProps) {
+  const micLabel =
+    micStatus === 'recording'
+      ? '⏹ Dừng thu âm'
+      : micStatus === 'processing'
+        ? '⏳ Đang xử lý...'
+        : '🎤 Tôi nói'
   return (
     <div className="flex flex-col h-full p-6 gap-4">
       {/* Section label */}
@@ -64,15 +71,15 @@ export function HearingHalf({ prediction, ttsAvailable, onMicClick, speechSubtit
         <p className="text-xs text-center text-muted-foreground">(TTS chưa sẵn sàng)</p>
       )}
 
-      {/* Mic button — Phase 4 will wire onMicClick; Phase 2 renders it disabled */}
+      {/* Mic button — Phase 4 wires onMicClick + micStatus */}
       <Button
         data-testid="mic-button"
         variant="outline"
-        disabled={!onMicClick}
-        onClick={onMicClick}
+        disabled={micStatus === 'processing'}
+        onClick={() => onMicClick?.()}
         className="w-full"
       >
-        🎤 Tôi nói
+        {micLabel}
       </Button>
 
       {/* Subtitle area — Phase 4 fills speechSubtitle */}

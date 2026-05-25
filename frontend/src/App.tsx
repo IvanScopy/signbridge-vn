@@ -11,8 +11,9 @@ import { HearingHalf } from '@/components/HearingHalf'
 import { DeafHalf } from '@/components/DeafHalf'
 import { AboutContent } from '@/pages/About'
 import { useCameraRecorder } from '@/components/CameraRecorder'
-import { postSignToText, postTts } from '@/lib/api'
-import type { SignToTextResponse } from '@/lib/api'
+import { useAudioRecorder } from '@/components/AudioRecorder'
+import { postSignToText, postTts, postSpeechToText, postTextToSigns } from '@/lib/api'
+import type { SignToTextResponse, SignToken } from '@/lib/api'
 
 export default function App() {
   // Prediction result from the last completed sign-to-text call.
@@ -24,6 +25,11 @@ export default function App() {
 
   // Error message shown inline if the sign-to-text pipeline fails.
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+
+  // Flow B state — transcript, sign tokens, player status.
+  const [transcript, setTranscript] = useState<string>('')
+  const [signTokens, setSignTokens] = useState<SignToken[] | null>(null)
+  const [playerStatus, setPlayerStatus] = useState<'idle' | 'playing'>('idle')
 
   // Play an audio blob URL. Wrapped in useCallback because it's referenced
   // from handleBlobReady — keeps identity stable for clarity.
@@ -79,6 +85,43 @@ export default function App() {
     setStatusIdle,
   } = useCameraRecorder(handleBlobReady)
 
+  // Flow B pipeline: mic → /api/speech-to-text → /api/text-to-signs → player.
+  async function handleAudioBlobReady(blob: Blob) {
+    setTranscript('')
+    setSignTokens(null)
+    setPlayerStatus('idle')
+    try {
+      console.log('[App] Flow B: posting audio blob, size:', blob.size)
+      const speechResult = await postSpeechToText(blob)
+      console.log('[App] Transcription:', speechResult.text, 'latency:', speechResult.latency_ms, 'ms')
+      setTranscript(speechResult.text)
+
+      if (!speechResult.text.trim()) {
+        console.log('[App] Empty transcription; skipping text-to-signs call')
+        setMicAudioStatusIdle()
+        return
+      }
+
+      const signsResult = await postTextToSigns(speechResult.text)
+      console.log('[App] Tokens:', signsResult.tokens)
+      setSignTokens(signsResult.tokens)
+      setPlayerStatus('playing')
+    } catch (err: any) {
+      const msg = err?.message ?? 'Unknown error'
+      console.error('[App] Flow B pipeline failed:', err)
+      setTranscript(`Lỗi: ${msg}`)
+    } finally {
+      setMicAudioStatusIdle()
+    }
+  }
+
+  const {
+    micStatus,
+    toggleMicRecording,
+    micError,
+    setMicStatusIdle: setMicAudioStatusIdle,
+  } = useAudioRecorder(handleAudioBlobReady)
+
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-background">
 
@@ -120,6 +163,16 @@ export default function App() {
         </div>
       )}
 
+      {/* Mic permission error */}
+      {micError && (
+        <div
+          data-testid="mic-error"
+          className="px-6 py-2 bg-destructive/10 text-destructive text-sm text-center"
+        >
+          Mic lỗi: {micError}
+        </div>
+      )}
+
       {/* Split screen body */}
       <div className="flex-1 flex flex-col overflow-hidden">
 
@@ -132,6 +185,8 @@ export default function App() {
           <HearingHalf
             prediction={prediction}
             ttsAvailable={ttsAvailable}
+            onMicClick={toggleMicRecording}
+            micStatus={micStatus}
           />
         </div>
 
@@ -144,6 +199,10 @@ export default function App() {
             videoRef={videoRef}
             recordingStatus={recordingStatus}
             onToggleRecording={toggleRecording}
+            transcript={transcript}
+            signTokens={signTokens}
+            playerStatus={playerStatus}
+            onPlayerComplete={() => setPlayerStatus('idle')}
           />
         </div>
 
