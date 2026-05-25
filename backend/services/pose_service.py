@@ -26,21 +26,23 @@ def extract_pose(video_path: str) -> torch.Tensor:
     )
 
     pose_seq = []
-    for frame_rgb in frames:
-        result = holistic.process(frame_rgb)
-        kp = np.zeros((54, 2), dtype=np.float32)
-        if result.pose_landmarks:
-            for slot_i, lm_i in enumerate(BODY_INDICES):
-                lm = result.pose_landmarks.landmark[lm_i]
-                kp[slot_i] = [lm.x, lm.y]
-        if result.left_hand_landmarks:
-            for j, lm in enumerate(result.left_hand_landmarks.landmark):
-                kp[12 + j] = [lm.x, lm.y]
-        if result.right_hand_landmarks:
-            for j, lm in enumerate(result.right_hand_landmarks.landmark):
-                kp[33 + j] = [lm.x, lm.y]
-        pose_seq.append(kp)
-    holistic.close()
+    try:
+        for frame_rgb in frames:
+            result = holistic.process(frame_rgb)
+            kp = np.zeros((54, 2), dtype=np.float32)
+            if result.pose_landmarks:
+                for slot_i, lm_i in enumerate(BODY_INDICES):
+                    lm = result.pose_landmarks.landmark[lm_i]
+                    kp[slot_i] = [lm.x, lm.y]
+            if result.left_hand_landmarks:
+                for j, lm in enumerate(result.left_hand_landmarks.landmark):
+                    kp[12 + j] = [lm.x, lm.y]
+            if result.right_hand_landmarks:
+                for j, lm in enumerate(result.right_hand_landmarks.landmark):
+                    kp[33 + j] = [lm.x, lm.y]
+            pose_seq.append(kp)
+    finally:
+        holistic.close()
 
     if len(pose_seq) < 2:
         raise RuntimeError("Pose extraction produced fewer than 2 frames — video too short or pose not detected")
