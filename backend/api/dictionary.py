@@ -1,6 +1,5 @@
 import re
 from fastapi import APIRouter, Body, Depends, HTTPException
-from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from db.database import get_db
