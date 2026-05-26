@@ -157,3 +157,63 @@ Plans:
 *Phase 2 plans created: 2026-05-24*
 *Phase 4 plans created: 2026-05-24*
 *Phase 5 plans created: 2026-05-24*
+
+---
+
+# Milestone v2.0 — Real Auth (M2)
+
+**Defined:** 2026-05-26
+**Branch:** `redesign-ui`
+**Granularity:** coarse
+**GSD scope:** AUTH BACKEND ONLY — UI screens (TRACK B) and docx report are outside GSD. No phases for them.
+**Total v2.0 requirements:** 11 (AUTH-01..AUTH-11)
+**Coverage:** 11/11 ✓
+
+> `master` stays frozen. All M2 work happens on `redesign-ui`. The core Translator demo (Flow A + Flow B) MUST remain usable without login — AUTH-11 is a non-negotiable guard on every phase that touches routing or CORS.
+
+## Phases (v2.0)
+
+- [ ] **Phase 6: Auth Backend** — `users` table, passlib/bcrypt hashing, `/api/auth/*` endpoints (register / login / logout / me), CORS update for auth flow — all without gating the Translator demo behind login.
+
+## Phase Details (v2.0)
+
+### Phase 6: Auth Backend
+**Goal:** The backend has a real authentication layer (user accounts, hashed passwords, credential issuance, session invalidation, CORS) that any frontend can consume, while every existing Translator endpoint stays fully usable without credentials.
+**Depends on:** Phase 5 (v1.0 complete on master; this phase extends the backend on redesign-ui)
+**Requirements:** AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05, AUTH-06, AUTH-07, AUTH-08, AUTH-09, AUTH-10, AUTH-11
+**Success Criteria** (what must be TRUE):
+  1. `POST /api/auth/register` with `{ email, ten, password }` creates a new user and returns a success response; re-registering the same email returns a clear error that does not reveal whether the collision is email or password.
+  2. `POST /api/auth/login` with valid credentials returns an auth credential (JWT or session cookie — mechanism decided in discuss/plan); `POST /api/auth/logout` invalidates that credential server-side where the chosen mechanism supports it; `GET /api/auth/me` with a valid credential returns the user's profile, and without a valid credential returns 401.
+  3. Passwords are hashed with passlib/bcrypt before storage; no plaintext password ever appears in the database, in any API response, or in any log line; registration rejects passwords below the minimum length with a descriptive validation error; login with wrong credentials returns a generic error that does not indicate whether the email or password was wrong.
+  4. The `users` table is created by SQLAlchemy `create_all` at app startup alongside the existing `signs` table — no Alembic migration file exists; restarting the server on a fresh database creates the table automatically.
+  5. The Translator demo runs end-to-end without any auth credential: `POST /api/sign-to-text`, `POST /api/speech-to-text`, `POST /api/tts`, `POST /api/text-to-signs`, and `GET /api/dictionary/{slug}` all return their normal responses when called with no Authorization header / no session cookie — auth is additive and zero demo endpoints are gated.
+**Plans:** TBD
+
+## Progress (v2.0)
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 6. Auth Backend | 0/TBD | Not started | - |
+
+## Coverage Summary (v2.0)
+
+- v2.0 requirements total: **11**
+- Mapped to phases: **11**
+- Unmapped: **0** ✓
+
+| Requirement | Phase |
+|-------------|-------|
+| AUTH-01 | Phase 6 |
+| AUTH-02 | Phase 6 |
+| AUTH-03 | Phase 6 |
+| AUTH-04 | Phase 6 |
+| AUTH-05 | Phase 6 |
+| AUTH-06 | Phase 6 |
+| AUTH-07 | Phase 6 |
+| AUTH-08 | Phase 6 |
+| AUTH-09 | Phase 6 |
+| AUTH-10 | Phase 6 |
+| AUTH-11 | Phase 6 |
+
+---
+*M2 roadmap appended: 2026-05-26, derived from REQUIREMENTS.md AUTH-01..AUTH-11 + design/WORKFLOW-M2.md TRACK A + PROJECT_SPEC.md §3.0.*

@@ -46,6 +46,16 @@
 
 ## Traceability
 
-| Requirement | Phase |
-|-------------|-------|
-| AUTH-01 .. AUTH-11 | _(filled by roadmapper)_ |
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| AUTH-01 | Phase 6 | Pending |
+| AUTH-02 | Phase 6 | Pending |
+| AUTH-03 | Phase 6 | Pending |
+| AUTH-04 | Phase 6 | Pending |
+| AUTH-05 | Phase 6 | Pending |
+| AUTH-06 | Phase 6 | Pending |
+| AUTH-07 | Phase 6 | Pending |
+| AUTH-08 | Phase 6 | Pending |
+| AUTH-09 | Phase 6 | Pending |
+| AUTH-10 | Phase 6 | Pending |
+| AUTH-11 | Phase 6 | Pending |
