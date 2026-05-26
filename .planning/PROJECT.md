@@ -10,9 +10,17 @@ A bilingual web app that lets a deaf person and a hearing person hold a face-to-
 
 **End-to-end demo works on defense day**: webcam → sign recognized (top-3 + audio); mic → Vietnamese transcribed → matching sign videos play. Everything else (polish, edge cases, extra vocabulary) is sacrificial.
 
-## Current Milestone: v2.0 Real Auth (M2)
+## Current State
 
-> Branch: `redesign-ui`. Governed by `PROJECT_SPEC.md §3.0` (Milestone 2 amendment). `master` stays frozen as the defense build.
+> Branch: `redesign-ui`. `master` stays frozen as the defense build.
+
+- **v1.0 MVP** — shipped on `master`: full end-to-end translator (Flow A sign→text→speech, Flow B speech→text→sign video), About page, defense prep. (never formally tagged)
+- **v2.0 Real Auth** — ✅ shipped 2026-05-26 on `redesign-ui`: additive backend auth layer (Phase 6). Translator demo remains fully usable without login (AUTH-11 verified).
+
+**Next milestone:** none defined yet — UI redesign + login/register screens (TRACK B) are built outside GSD per `design/WORKFLOW-M2.md`. Run `/gsd-new-milestone` if further GSD-scoped backend work is planned.
+
+<details>
+<summary>v2.0 Real Auth (M2) — shipped milestone goal</summary>
 
 **Goal:** Add real backend authentication as an additive layer — without ever gating the core Translator demo behind login.
 
@@ -27,11 +35,20 @@ A bilingual web app that lets a deaf person and a hearing person hold a face-to-
 
 **Hard rule:** Translator (Flow A + Flow B) MUST keep working without login. Auth is additive, never a gate on the demo path.
 
+</details>
+
 ## Requirements
 
 ### Validated
 
-(None yet — ship to validate)
+- ✓ AUTH-01..04 — register / login / logout / me endpoints (`/api/auth/*`) — v2.0
+- ✓ AUTH-05 — passwords bcrypt-hashed (passlib), never stored/returned in plaintext — v2.0
+- ✓ AUTH-06 — minimum password length enforced with validation error — v2.0
+- ✓ AUTH-07, AUTH-08 — non-leaking generic errors on duplicate email / wrong credentials (no enumeration) — v2.0
+- ✓ AUTH-09 — `users` table via SQLAlchemy `create_all`, no Alembic — v2.0
+- ✓ AUTH-10 — CORS permits `redesign-ui` origin (`localhost:5174`) for `/api/auth/*` — v2.0
+- ✓ AUTH-11 — Translator demo + all 5 endpoints remain usable without auth (verified) — v2.0
+- ✓ v1.0 translator flows (SMOKE / INFRA / SIGN / SPEECH / DICT / TTS / DEFENSE) — shipped on `master`
 
 ### Active
 
@@ -88,6 +105,10 @@ A bilingual web app that lets a deaf person and a hearing person hold a face-to-
 | Phase 0 smoke test is a hard gate before any app code | Catching torch/mediapipe/pose-format incompatibility at hour 3 vs hour 20 is the difference between passing and failing defense | — Pending |
 | Skip project-level research agents | PROJECT_SPEC.md already encodes equivalent decisions; research would risk recommending against frozen stack | ✓ Good |
 | Granularity = Coarse, Execution = Sequential, Models = Quality | Solo vibe-coder reading every diff; 17-hour budget; thesis-grade stakes warrant Opus on planning agents | — Pending |
+| JWT HS256 (7-day expiry, no refresh token) over session cookies | Stateless, thesis-simple; no server-side session store needed (v2.0 D-01) | ✓ Good |
+| Logout is client-side token discard only | Stateless JWT can't be server-revoked without a denylist table — out of scope for thesis (v2.0 D-03) | ✓ Good |
+| `allow_credentials=False` + `allow_headers=["*"]` for CORS | Bearer token in Authorization header needs no cookie wiring (v2.0 D-02) | ✓ Good |
+| JWT secret from `JWT_SECRET` env var, per-install random fallback | No hardcoded secret in source (R-06 mitigation; fixed in commit 7bd73f4) | ✓ Good |
 
 ## Evolution
 
@@ -107,4 +128,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-26 — started Milestone v2.0 Real Auth (M2) on `redesign-ui`. v1.0 requirements above remain the frozen `master` defense build.*
+*Last updated: 2026-05-26 after v2.0 Real Auth milestone. v1.0 requirements remain the frozen `master` defense build; v2.0 auth backend shipped on `redesign-ui`.*
