@@ -26,4 +26,5 @@ def get_db():
 def create_tables():
     """Called once at startup. Creates signs table if it does not exist. No-op if already exists."""
     from db.models import Sign  # noqa: F401 — import triggers model registration with Base
+    from db.models import User  # noqa: F401 — registers users table with Base
     Base.metadata.create_all(bind=engine)

@@ -45,3 +45,7 @@ sqlalchemy>=2.0.0
 # --- Data utilities ---
 pandas>=2.2.0
 numpy>=1.26.0
+
+# --- Auth ---
+passlib[bcrypt]>=1.7.4
+python-jose[cryptography]>=3.3.0
