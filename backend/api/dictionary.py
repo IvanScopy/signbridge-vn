@@ -28,7 +28,7 @@ def get_dictionary_entry(slug: str, db: Session = Depends(get_db)):
 @router.post("/text-to-signs")
 def text_to_signs(text: str = Body(..., embed=True), db: Session = Depends(get_db)):
     """
-    Tokenize Vietnamese text and look up each token in the signs table (region='B' HARDCODED).
+    Tokenize Vietnamese text and look up each token in the signs table (prefer region='B', fall back to any region).
     Returns { tokens: [{ word, videoUrl|null }], unmatched: [str] }.
     """
     # Step 1: lowercase (Python str.lower() preserves Vietnamese diacritics)
@@ -42,10 +42,14 @@ def text_to_signs(text: str = Body(..., embed=True), db: Session = Depends(get_d
     unmatched = []
 
     for word in tokens:
+        # Prefer a B-region sign; fall back to any region so common vocabulary
+        # (e.g. "chào") that has no region still matches instead of going unmatched.
         sign = db.query(Sign).filter(
             Sign.vietnamese_text == word,
             Sign.region == 'B'
         ).first()
+        if sign is None:
+            sign = db.query(Sign).filter(Sign.vietnamese_text == word).first()
 
         video_url = sign.video_url if sign else None
         result_tokens.append({"word": word, "videoUrl": video_url})
