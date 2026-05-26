@@ -1,4 +1,5 @@
 import os
+import secrets
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -10,7 +11,24 @@ from sqlalchemy.orm import Session
 from db.database import get_db
 from db.models import User
 
-SECRET_KEY = os.environ.get("JWT_SECRET", "change-me-in-production")
+def _load_secret_key() -> str:
+    # Production: JWT_SECRET env var wins. Dev/demo: persist a unique random
+    # secret to a gitignored file so the signing key is never a known value
+    # baked into the repo (would allow trivial token forgery) and never the
+    # same across installs. Survives reloads so tokens stay valid in a session.
+    env = os.environ.get("JWT_SECRET")
+    if env:
+        return env
+    key_file = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".jwt_secret"))
+    if os.path.exists(key_file):
+        return open(key_file).read().strip()
+    secret = secrets.token_urlsafe(32)
+    with open(key_file, "w") as f:
+        f.write(secret)
+    return secret
+
+
+SECRET_KEY = _load_secret_key()
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_DAYS = 7
 
