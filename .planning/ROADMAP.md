@@ -187,13 +187,16 @@ Plans:
   3. Passwords are hashed with passlib/bcrypt before storage; no plaintext password ever appears in the database, in any API response, or in any log line; registration rejects passwords below the minimum length with a descriptive validation error; login with wrong credentials returns a generic error that does not indicate whether the email or password was wrong.
   4. The `users` table is created by SQLAlchemy `create_all` at app startup alongside the existing `signs` table — no Alembic migration file exists; restarting the server on a fresh database creates the table automatically.
   5. The Translator demo runs end-to-end without any auth credential: `POST /api/sign-to-text`, `POST /api/speech-to-text`, `POST /api/tts`, `POST /api/text-to-signs`, and `GET /api/dictionary/{slug}` all return their normal responses when called with no Authorization header / no session cookie — auth is additive and zero demo endpoints are gated.
-**Plans:** TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 06-01-PLAN.md — User model + auth deps (passlib, python-jose); users table via create_all
+- [ ] 06-02-PLAN.md — /api/auth/* endpoints (register, login, logout, me) + main.py CORS wiring
 
 ## Progress (v2.0)
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 6. Auth Backend | 0/TBD | Not started | - |
+| 6. Auth Backend | 0/2 | Not started | - |
 
 ## Coverage Summary (v2.0)
 
