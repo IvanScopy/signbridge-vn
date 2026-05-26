@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Real Auth (M2)
-status: planning
-last_updated: "2026-05-26T16:16:24.163Z"
-last_activity: 2026-05-26
+status: Roadmap defined; awaiting discuss/plan
+last_updated: "2026-05-26T16:39:51.125Z"
+last_activity: 2026-05-26 — M2 roadmap created; Phase 6 phases added
 progress:
   total_phases: 1
   completed_phases: 0
@@ -97,7 +97,7 @@ Last activity: 2026-05-26 — M2 roadmap created; Phase 6 phases added
 
 ## Session Continuity
 
-**Last session:** 2026-05-26
+**Last session:** 2026-05-26T16:39:51.118Z
 
 - Milestone v2.0 started on `redesign-ui` branch
 - REQUIREMENTS.md created with 11 AUTH requirements (AUTH-01..AUTH-11)
