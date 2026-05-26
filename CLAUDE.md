@@ -75,11 +75,11 @@ A bilingual web app that lets a deaf person and a hearing person hold a face-to-
 
 ### Constraints
 
-- **Tech stack (FROZEN)**: React 18 + TS + Vite + Tailwind + shadcn/ui (frontend); FastAPI + Python 3.10+ (backend); SQLite + SQLAlchemy (no migrations); MediaPipe Holistic server-side; SPOTER inference only; `vinai/PhoWhisper-small`; `edge-tts` (`vi-VN-HoaiMyNeural` HARDCODED); Cloudflare R2 (already hosted) for video CDN. Subagents MUST NOT propose alternatives. (PROJECT_SPEC §3.3)
-- **Anti-patterns (BANNED)**: Docker, CI/CD, auth/login, Redis/Celery, Kubernetes, test coverage tools, Nginx, ELK/Sentry, microservices, gRPC, Alembic migrations, additional AI models beyond SPOTER+PhoWhisper+EdgeTTS, ensemble "improvements" to SPOTER, TS strict mode, mobile responsive. (PROJECT_SPEC §3.4)
+- **Tech stack (FROZEN)**: React 18 + TS + Vite + Tailwind + shadcn/ui (frontend); FastAPI + Python 3.10+ (backend); SQLite + SQLAlchemy (no migrations); MediaPipe Holistic server-side; SPOTER inference only; `vinai/PhoWhisper-small`; `edge-tts` (`vi-VN-HoaiMyNeural` HARDCODED); Cloudflare R2 (already hosted) for video CDN. Subagents MUST NOT propose alternatives. (PROJECT_SPEC §3.3) — **Milestone 2 (`redesign-ui` branch) adds `react-router-dom` + `zustand` + `lucide-react` + `clsx`/`tailwind-merge`; see PROJECT_SPEC §3.0.**
+- **Anti-patterns (BANNED)**: Docker, CI/CD, Redis/Celery, Kubernetes, test coverage tools, Nginx, ELK/Sentry, microservices, gRPC, Alembic migrations, additional AI models beyond SPOTER+PhoWhisper+EdgeTTS, ensemble "improvements" to SPOTER, TS strict mode. (PROJECT_SPEC §3.4) — *v1 also banned auth/login + mobile responsive; both are now IN-scope on the `redesign-ui` branch under Milestone 2 (PROJECT_SPEC §3.0). They remain banned on `master`.*
 - **Build order (LOCKED)**: Phase 0 smoke test → Backend Flow A → Frontend Flow A → Dictionary (Flow B prep) → PhoWhisper (Flow B continued) → Frontend Flow B → TTS + polish → Defense prep. No reorder.
 - **Quality bar**: "Works tonight" > "clean architecture". Reuse the 5-line shortcut over the complex API. Comments only for WHY, not WHAT.
-- **Target browser**: Desktop Chrome only. No cross-browser, no mobile.
+- **Target browser**: Desktop Chrome only for v1. Milestone 2 (`redesign-ui`) adds responsive web (tablet + mobile breakpoints), still Chrome-first, no native app. (PROJECT_SPEC §3.0)
 - **Defense day constraint**: user has practiced 3-5 demo signs 50+ times each on the same webcam used in defense. Demo vocabulary is anchored to those signs.
 <!-- GSD:project-end -->
 

@@ -26,6 +26,18 @@ UI: split screen, top half rotated 180° (Google Translate Conversation mode sty
 
 ## 3. HARD CONSTRAINTS (do NOT change these)
 
+### 3.0 Milestone 2 Amendment — `redesign-ui` branch (added 2026-05-26, user-approved)
+
+> **v1 is shipped and frozen on `master`** — it is the defense-day build and every constraint below still governs it. The **`redesign-ui` branch** runs under **Milestone 2 (UI redesign + real authentication)**, explicitly approved by the user. On that branch, the amendments in this §3.0 OVERRIDE the conflicting lines in §3.3, §3.4, and §9. GSD subagents working on `redesign-ui` must NOT reject these as scope creep (this supersedes the §8.4 refuse rule for the items listed here).
+
+**Milestone 2 scope (redesign-ui only):**
+- New design system (warm cream + navy + peach tokens, Bricolage Grotesque + DM Sans) per the `design/` folder.
+- Multi-page app via `react-router-dom`; client state via `zustand`; icons via `lucide-react`; class helpers via `clsx`/`tailwind-merge`. These are ADDED to the frozen stack (§3.3), not replacing React/TS/Vite/Tailwind/shadcn.
+- **Real authentication** (login/register): FastAPI backend with a `users` table (SQLAlchemy `create_all`, still NO Alembic), `passlib`/`bcrypt` password hashing, JWT or session auth. OVERRIDES the §3.4 and §9 ban on auth.
+- Responsive layout (desktop + tablet + mobile breakpoints). OVERRIDES the §3.4/§9 desktop-only constraint. Mobile NATIVE app remains out of scope.
+- **Hard rule preserved:** the core Translator demo (Flow A + Flow B) MUST keep working WITHOUT requiring login. Auth is an additive layer, never a gate on the demo path.
+- Everything in §3.1, §3.2, and §4 (models, NLP boundary, dictionary, preprocessing) is UNCHANGED and still locked.
+
 ### 3.1 Pre-trained Model Already Exists — DO NOT RETRAIN
 
 A trained SPOTER model checkpoint will be placed at `models/spoter/` by the user. The subagent's job is to **load it and run inference**, NOT to retrain, fine-tune, or "improve" it.
@@ -53,7 +65,7 @@ The user has decided this stack after extensive analysis. **Do NOT propose alter
 
 | Layer | Tech | Notes |
 |---|---|---|
-| Frontend | React 18 + TypeScript + Vite + TailwindCSS + shadcn/ui | No CSS frameworks beyond Tailwind. No state library beyond `useState` / `useReducer`. |
+| Frontend | React 18 + TypeScript + Vite + TailwindCSS + shadcn/ui | No CSS frameworks beyond Tailwind. v1: no state library beyond `useState` / `useReducer`. **Milestone 2 (redesign-ui) adds `react-router-dom`, `zustand`, `lucide-react`, `clsx`/`tailwind-merge` — see §3.0.** |
 | Backend | FastAPI + Python 3.10+ | Async endpoints where natural. |
 | Database | SQLite via SQLAlchemy ORM | One `.db` file. No migration framework. |
 | Pose extraction | MediaPipe Holistic, **server-side** (Python) | Same library used during SPOTER training. NEVER use MediaPipe JS. |
@@ -66,7 +78,7 @@ The user has decided this stack after extensive analysis. **Do NOT propose alter
 
 - ❌ Docker, docker-compose
 - ❌ CI/CD, GitHub Actions
-- ❌ Authentication, login, JWT, OAuth, user accounts
+- ❌ Authentication, login, JWT, OAuth, user accounts — **v1 only. Milestone 2 (redesign-ui) adds real backend auth; see §3.0.**
 - ❌ Redis, Celery, message queues, background workers
 - ❌ Kubernetes, deployment configs
 - ❌ Test coverage tools (basic happy-path test scripts OK if requested, full test suites NOT)
@@ -77,7 +89,7 @@ The user has decided this stack after extensive analysis. **Do NOT propose alter
 - ❌ Adding more AI models beyond SPOTER + PhoWhisper + Edge TTS
 - ❌ "Improving" SPOTER inference with ensemble, multi-view, etc. — checkpoint is FINAL
 - ❌ Adding TypeScript strict mode complexity — use TS loosely, allow `any` if it speeds things up
-- ❌ Mobile responsive design — desktop Chrome is the only target
+- ❌ Mobile responsive design — desktop Chrome is the only target — **v1 only. Milestone 2 (redesign-ui) adds responsive web (not native); see §3.0.**
 
 ### 3.5 Skill Level & Code Quality Bar
 
@@ -447,8 +459,8 @@ The following appear elsewhere in the user's thesis proposal but are explicitly 
 - VSL learning module with auto-grading
 - Mobile native app
 - SOS emergency feature
-- User authentication
-- Multi-platform builds beyond desktop Chrome
+- User authentication — **moved IN-scope for Milestone 2 (redesign-ui); see §3.0**
+- Multi-platform builds beyond desktop Chrome — responsive web IS in Milestone 2; native builds remain out (see §3.0)
 
 If a feature on this list is mentioned in a task, the subagent must refuse and reference this section.
 
