@@ -198,7 +198,7 @@ Plans:
 
 ## Phases (v2.0)
 
-- [ ] **Phase 6: Auth Backend** — `users` table, passlib/bcrypt hashing, `/api/auth/*` endpoints (register / login / logout / me), CORS update for auth flow — all without gating the Translator demo behind login.
+- [x] **Phase 6: Auth Backend** — `users` table, passlib/bcrypt hashing, `/api/auth/*` endpoints (register / login / logout / me), CORS update for auth flow — all without gating the Translator demo behind login. (completed 2026-05-26)
 
 ## Phase Details (v2.0)
 
@@ -215,21 +215,21 @@ Plans:
   4. The `users` table is created by SQLAlchemy `create_all` at app startup alongside the existing `signs` table — no Alembic migration file exists; restarting the server on a fresh database creates the table automatically.
   5. The Translator demo runs end-to-end without any auth credential: `POST /api/sign-to-text`, `POST /api/speech-to-text`, `POST /api/tts`, `POST /api/text-to-signs`, and `GET /api/dictionary/{slug}` all return their normal responses when called with no Authorization header / no session cookie — auth is additive and zero demo endpoints are gated.
 
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 Plans:
 **Wave 1**
 
-- [ ] 06-01-PLAN.md — User model + auth deps (passlib, python-jose); users table via create_all
+- [x] 06-01-PLAN.md — User model + auth deps (passlib, python-jose); users table via create_all
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 06-02-PLAN.md — /api/auth/* endpoints (register, login, logout, me) + main.py CORS wiring
+- [x] 06-02-PLAN.md — /api/auth/* endpoints (register, login, logout, me) + main.py CORS wiring
 
 ## Progress (v2.0)
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 6. Auth Backend | 0/2 | Not started | - |
+| 6. Auth Backend | 2/2 | Complete   | 2026-05-26 |
 
 ## Coverage Summary (v2.0)
 
