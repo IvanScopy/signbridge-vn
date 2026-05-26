@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Integer, String, Text, Index
+from sqlalchemy import Column, Integer, String, Text, Index, DateTime
+from sqlalchemy.sql import func
 from db.database import Base
 
 class Sign(Base):
@@ -18,3 +19,13 @@ class Sign(Base):
         Index("idx_signs_vn_text", "vietnamese_text"),
         Index("idx_signs_region", "region"),
     )
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id            = Column(Integer, primary_key=True, autoincrement=True)
+    email         = Column(String(254), unique=True, nullable=False)
+    ten           = Column(String(100), nullable=False)   # display name "Tên hiển thị"
+    password_hash = Column(String(200), nullable=False)   # bcrypt digest; NEVER returned in responses
+    created_at    = Column(DateTime, server_default=func.now())
