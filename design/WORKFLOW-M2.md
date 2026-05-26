@@ -23,7 +23,18 @@
 
 Phạm vi: bảng `users`, passlib/bcrypt, JWT/session, `/api/auth/*`, sửa CORS. **Chỉ backend** — màn login/register nằm ở TRACK B.
 
-### A.1 — Brainstorm auth (chốt vùng xám)
+### A.0 — Tạo milestone (LỆNH ĐẦU TIÊN — bắt buộc trước mọi thứ)
+> Project đã có `.planning/` (v1 xong) → đây là entry **brownfield** của GSD: questioning → (research) → requirements → roadmap. PHẢI chạy trước, vì chưa có phase auth trong ROADMAP thì không discuss/plan được.
+```
+/gsd-new-milestone Real Auth (M2)
+```
+Dán khi nó hỏi "what's next":
+```
+GSD CHỈ quản phần auth backend của Milestone 2 (users table, /api/auth/*, JWT, hash, CORS). Phần UI redesign + báo cáo làm NGOÀI GSD — ĐỪNG tạo phase cho chúng. Roadmap chỉ gồm (các) phase auth backend. Translator KHÔNG cần login.
+```
+✅ Xong khi: `.planning/ROADMAP.md` + `REQUIREMENTS.md` có phase auth.
+
+### A.1 — (TÙY CHỌN) Brainstorm auth (chốt vùng xám)
 ```
 /gsd-discuss-phase auth
 ```
@@ -144,7 +155,7 @@ Làm ở bước A.3 (sau khi có PLAN auth). Dùng prompt `/review` docx kiểu
 ---
 
 ## Thứ tự tổng (dán lên tường)
-1. TRACK A: A.1 brainstorm → A.2 plan auth
+1. TRACK A: **A.0 /gsd-new-milestone (ĐẦU TIÊN)** → (A.1 discuss tùy chọn) → A.2 plan auth
 2. **Viết báo cáo** (A.3)
 3. TRACK A: A.4 execute → A.5 secure+cso → A.6 verify
 4. TRACK B: B.0 Foundation → port từng màn (+/design-review mỗi màn) → auth UI → Translator (smoke 2 luồng, no-login) → states/responsive
