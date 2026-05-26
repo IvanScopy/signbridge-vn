@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -150,6 +151,9 @@ export default function App() {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Về SignBridge VN</DialogTitle>
+              <DialogDescription className="sr-only">
+                Thông tin về ứng dụng SignBridge VN: độ chính xác mô hình, nguồn dữ liệu và giới hạn.
+              </DialogDescription>
             </DialogHeader>
             <AboutContent />
           </DialogContent>
