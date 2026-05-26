@@ -10,6 +10,23 @@ A bilingual web app that lets a deaf person and a hearing person hold a face-to-
 
 **End-to-end demo works on defense day**: webcam → sign recognized (top-3 + audio); mic → Vietnamese transcribed → matching sign videos play. Everything else (polish, edge cases, extra vocabulary) is sacrificial.
 
+## Current Milestone: v2.0 Real Auth (M2)
+
+> Branch: `redesign-ui`. Governed by `PROJECT_SPEC.md §3.0` (Milestone 2 amendment). `master` stays frozen as the defense build.
+
+**Goal:** Add real backend authentication as an additive layer — without ever gating the core Translator demo behind login.
+
+**Target features (GSD scope — AUTH BACKEND ONLY):**
+- `users` table via SQLAlchemy `create_all` (no Alembic)
+- Password hashing with passlib/bcrypt + minimum-length rule
+- `/api/auth/*` endpoints: register, login, logout, me
+- JWT or session auth (token storage decided in discuss/plan)
+- CORS adjustments for the auth flow
+
+**Out of GSD scope (handled outside GSD — do NOT create phases):** UI redesign + login/register *screens* (TRACK B: prompt-port + `/design-review`); docx thesis report (written between plan and execute). See `design/WORKFLOW-M2.md`.
+
+**Hard rule:** Translator (Flow A + Flow B) MUST keep working without login. Auth is additive, never a gate on the demo path.
+
 ## Requirements
 
 ### Validated
@@ -90,4 +107,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-24 after initialization from PROJECT_SPEC.md (post-/office-hours audit)*
+*Last updated: 2026-05-26 — started Milestone v2.0 Real Auth (M2) on `redesign-ui`. v1.0 requirements above remain the frozen `master` defense build.*
