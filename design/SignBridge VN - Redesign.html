@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<title>SignBridge VN — Redesign</title>
+<link rel="stylesheet" href="tokens.css" />
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body { background: #f0eee9; font-family: 'DM Sans', system-ui, sans-serif; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="shared.jsx"></script>
+<script type="text/babel" src="screens/landing.jsx"></script>
+<script type="text/babel" src="screens/onboarding.jsx"></script>
+<script type="text/babel" src="screens/translator.jsx"></script>
+<script type="text/babel" src="screens/translator-immersive.jsx"></script>
+<script type="text/babel" src="screens/dictionary.jsx"></script>
+<script type="text/babel" src="screens/history.jsx"></script>
+<script type="text/babel" src="screens/about.jsx"></script>
+<script type="text/babel" src="screens/settings.jsx"></script>
+<script type="text/babel" src="screens/mobile.jsx"></script>
+<script type="text/babel" src="screens/states.jsx"></script>
+<script type="text/babel" src="screens/auth.jsx"></script>
+
+<script type="text/babel" data-presets="react">
+const DCanvas = window.DesignCanvas;
+const DSec    = window.DCSection;
+const DArt    = window.DCArtboard;
+
+function App() {
+  return (
+    <DCanvas>
+      <DSec id="overview" title="SignBridge VN — Redesign" subtitle="Vibe ấm áp · Navy + cream + peach · Layout web thực tế · Sẵn sàng để Claude Code lift sang React + Tailwind">
+
+        <DArt id="landing" label="01 · Landing Page" width={1440} height={900}>
+          <LandingPage />
+        </DArt>
+
+        <DArt id="onboarding-1" label="02 · Onboarding · Bước 1 (Bạn là ai)" width={1440} height={900}>
+          <OnboardingScreen step={1} />
+        </DArt>
+
+        <DArt id="onboarding-2" label="03 · Onboarding · Bước 2 (Cấp quyền)" width={1440} height={900}>
+          <OnboardingScreen step={2} />
+        </DArt>
+
+        <DArt id="onboarding-3" label="04 · Onboarding · Bước 3 (Mẹo dùng)" width={1440} height={900}>
+          <OnboardingScreen step={3} />
+        </DArt>
+
+      </DSec>
+
+      <DSec id="translator-safe" title="Translator — bản chính (Safe)" subtitle="Layout web thực tế · Input bên trái, kết quả bên phải · Cả 2 flows trong cùng 1 trang">
+
+        <DArt id="trans-a-idle"   label="05 · Flow A · Idle (chưa ghi)" width={1440} height={900}>
+          <TranslatorScreen flow="A" state="idle" />
+        </DArt>
+
+        <DArt id="trans-a-rec"    label="06 · Flow A · Đang ghi ký hiệu" width={1440} height={900}>
+          <TranslatorScreen flow="A" state="recording" />
+        </DArt>
+
+        <DArt id="trans-a-result" label="07 · Flow A · Kết quả (Sign → Text)" width={1440} height={900}>
+          <TranslatorScreen flow="A" state="result" />
+        </DArt>
+
+        <DArt id="trans-b-idle"   label="08 · Flow B · Idle (chưa nói)" width={1440} height={900}>
+          <TranslatorScreen flow="B" state="idle" />
+        </DArt>
+
+        <DArt id="trans-b-rec"    label="09 · Flow B · Đang thu âm" width={1440} height={900}>
+          <TranslatorScreen flow="B" state="recording" />
+        </DArt>
+
+        <DArt id="trans-b-result" label="10 · Flow B · Kết quả (Speech → Sign)" width={1440} height={900}>
+          <TranslatorScreen flow="B" state="result" />
+        </DArt>
+
+      </DSec>
+
+      <DSec id="translator-creative" title="Translator — bản sáng tạo (Immersive)" subtitle="Camera full-screen · Subtitle nổi · Glassmorphism dock · Cho buổi defense wow hơn">
+
+        <DArt id="immersive" label="11 · Immersive Mode" width={1440} height={900}>
+          <TranslatorImmersive />
+        </DArt>
+
+      </DSec>
+
+      <DSec id="rest" title="Các trang khác trong app" subtitle="Dictionary · History · About · Settings — đủ để thành một sản phẩm hoàn chỉnh">
+
+        <DArt id="dictionary" label="12 · Dictionary (Video minh hoạ học VSL — riêng biệt với dataset training)" width={1440} height={900}>
+          <DictionaryScreen />
+        </DArt>
+
+        <DArt id="history" label="13 · History (Lịch sử dịch)" width={1440} height={900}>
+          <HistoryScreen />
+        </DArt>
+
+        <DArt id="about" label="14 · About (Mô hình & luận văn)" width={1440} height={900}>
+          <AboutScreen />
+        </DArt>
+
+        <DArt id="settings" label="15 · Settings (Thiết bị & nhận dạng)" width={1440} height={900}>
+          <SettingsScreen />
+        </DArt>
+
+      </DSec>
+
+      <DSec id="states-mobile" title="States & Mobile" subtitle="Edge cases + responsive view — Claude Code có sẵn template cho mọi tình huống">
+
+        <DArt id="states" label="16 · States Gallery (Empty / Loading / Error / Low conf / Offline)" width={1440} height={700}>
+          <StatesGallery />
+        </DArt>
+
+        <DArt id="mobile" label="17 · Mobile (iPhone)" width={390} height={844}>
+          <MobileTranslator />
+        </DArt>
+
+      </DSec>
+
+      <DSec id="future" title="⚡ Future scope — chưa có trong repo gốc" subtitle="2 màn dưới đây dành cho mở rộng sản phẩm: nếu sau này deploy thật và muốn lưu lịch sử/yêu thích đồng bộ giữa thiết bị. Không bắt buộc cho luận văn.">
+
+        <DArt id="signin" label="18 · Đăng nhập (Future scope — không bắt buộc)" width={1440} height={900}>
+          <AuthScreen mode="signin" />
+        </DArt>
+
+        <DArt id="signup" label="19 · Đăng ký (Future scope — không bắt buộc)" width={1440} height={900}>
+          <AuthScreen mode="signup" />
+        </DArt>
+
+      </DSec>
+
+    </DCanvas>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
