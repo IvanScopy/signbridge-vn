@@ -2,49 +2,84 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================
+   SignBridge VN — Brand theme
+   Warm cream + navy + peach (see design/tokens.css)
+   ============================================ */
+
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
+    /* shadcn HSL surface — mapped to brand */
+    --background: 40 41% 95%;        /* #F7F3EC cream */
+    --foreground: 220 53% 14%;       /* #0B1B3A ink-900 */
+    --card: 0 0% 100%;               /* #FFFFFF surface */
+    --card-foreground: 220 53% 14%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --radius: 0.5rem;
-  }
-  .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
+    --popover-foreground: 220 53% 14%;
+    --primary: 226 66% 43%;          /* #2546B8 royal blue */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 36 41% 91%;         /* #EFE9DF sunken */
+    --secondary-foreground: 220 53% 14%;
+    --muted: 36 41% 91%;
+    --muted-foreground: 220 22% 40%; /* ink-500 */
+    --accent: 17 86% 62%;            /* #F2784B peach */
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62% 54%;        /* #D14343 */
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 35% 91%;           /* #E2E7F1 ink-100 */
+    --input: 220 35% 91%;
+    --ring: 226 66% 43%;
+    --radius: 0.875rem;              /* 14px ~ r-md */
+
+    /* — Brand tokens (RGB hex, not HSL) — */
+    --bg-base:      #F7F3EC;
+    --bg-surface:   #FFFFFF;
+    --bg-sunken:    #EFE9DF;
+    --bg-ink:       #0B1B3A;
+    --bg-ink-soft:  #142A52;
+
+    --ink-900: #0B1B3A;
+    --ink-800: #142A52;
+    --ink-700: #1E3A66;
+    --ink-500: #4A5E84;
+    --ink-400: #6B7C9E;
+    --ink-300: #94A4BF;
+    --ink-200: #C7D0E0;
+    --ink-100: #E2E7F1;
+    --ink-050: #F0F2F8;
+
+    --brand-primary:      #2546B8;
+    --brand-primary-deep: #1A338A;
+    --brand-primary-soft: #DCE5FB;
+    --brand-primary-tint: #EEF2FD;
+
+    --brand-cyan:      #0EA5C4;
+    --brand-cyan-soft: #CFEEF5;
+
+    --brand-warm:      #F2784B;
+    --brand-warm-deep: #D85F37;
+    --brand-warm-soft: #FFE6D6;
+    --brand-warm-tint: #FFF1E6;
+    --brand-cream-accent: #F3D9A7;
+
+    --brand-success:      #0E9F6E;
+    --brand-success-soft: #D7F3E5;
+    --brand-danger:       #D14343;
+    --brand-danger-soft:  #FCDCD7;
+    --brand-warning:      #D08700;
+    --brand-warning-soft: #FBEAC1;
+
+    /* — Type — */
+    --font-display: 'Bricolage Grotesque', ui-sans-serif, sans-serif;
+    --font-body:    'DM Sans', ui-sans-serif, sans-serif;
+
+    /* — Shadows — */
+    --shadow-xs: 0 1px 2px rgba(11,27,58,0.04);
+    --shadow-sm: 0 2px 8px rgba(11,27,58,0.05), 0 1px 2px rgba(11,27,58,0.04);
+    --shadow-md: 0 8px 24px rgba(11,27,58,0.07), 0 2px 4px rgba(11,27,58,0.04);
+    --shadow-lg: 0 24px 48px -12px rgba(11,27,58,0.18);
+    --shadow-warm: 0 10px 30px -6px rgba(242,120,75,0.35);
+    --shadow-primary: 0 10px 30px -6px rgba(37,70,184,0.30);
   }
 }
 
@@ -54,6 +89,74 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+    letter-spacing: -0.005em;
   }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    font-weight: 600;
+  }
+}
+
+/* — Animations from design/tokens.css — */
+@keyframes sb-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(209, 67, 67, 0.5); }
+  50%      { box-shadow: 0 0 0 18px rgba(209, 67, 67, 0); }
+}
+.sb-pulse-rec { animation: sb-pulse 1.6s ease-out infinite; }
+
+@keyframes sb-ring {
+  0%   { transform: scale(1);   opacity: 0.7; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.sb-ring { animation: sb-ring 1.8s ease-out infinite; }
+.sb-ring.delay-1 { animation-delay: 0.4s; }
+.sb-ring.delay-2 { animation-delay: 0.8s; }
+
+@keyframes sb-wave {
+  0%, 100% { height: 8px; }
+  50%      { height: 28px; }
+}
+.sb-wave-bar {
+  background: currentColor; width: 3px; border-radius: 2px;
+  animation: sb-wave 1s ease-in-out infinite;
+}
+
+/* — Range input (Settings sliders) — uses --sb-range-pct CSS var — */
+.sb-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--ink-900) 0%,
+    var(--ink-900) var(--sb-range-pct, 0%),
+    var(--ink-100) var(--sb-range-pct, 0%),
+    var(--ink-100) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+.sb-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: white;
+  border: 2px solid var(--ink-900);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+}
+.sb-range::-moz-range-thumb {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: white;
+  border: 2px solid var(--ink-900);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
 }
