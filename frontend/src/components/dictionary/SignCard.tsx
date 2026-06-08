@@ -1,28 +1,35 @@
 import { Play, Star } from '@/lib/icons';
 import { useFavoritesStore } from '@/lib/store';
-import type { SignEntry } from '@/data/dictionary';
+import { colorForWord } from '@/data/dictionary';
+import type { DictEntry } from '@/lib/api';
 
 type SignCardProps = {
-  sign: SignEntry;
+  entry: DictEntry;
+  onOpen: (entry: DictEntry) => void;
 };
 
-export function SignCard({ sign: s }: SignCardProps) {
-  const isFav = useFavoritesStore((store) => store.glosses.includes(s.word));
+export function SignCard({ entry, onOpen }: SignCardProps) {
+  const word = entry.vietnameseText;
+  const color = colorForWord(word);
+  const isFav = useFavoritesStore((store) => store.glosses.includes(word));
   const toggleFav = useFavoritesStore((store) => store.toggle);
 
   // Per-word offsets so the silhouette hand looks unique per card (match design).
-  const handX = 80 + ((s.word.length * 2) % 30);
-  const handY = 65 + (s.word.length % 4) * 4;
+  const handX = 80 + ((word.length * 2) % 30);
+  const handY = 65 + (word.length % 4) * 4;
 
   return (
-    <div className="bg-bg-surface border border-ink-100 rounded-lg shadow-brand-sm overflow-hidden cursor-pointer hover:shadow-brand-md transition-shadow">
+    <div
+      onClick={() => onOpen(entry)}
+      className="bg-bg-surface border border-ink-100 rounded-lg shadow-brand-sm overflow-hidden cursor-pointer hover:shadow-brand-md transition-shadow"
+    >
       {/* Video thumbnail */}
       <div className="h-40 relative overflow-hidden bg-gradient-to-b from-ink-700 to-ink-900">
         {/* Soft color spotlight per sign — must stay inline (dynamic color) */}
         <div
           className="absolute inset-0"
           style={{
-            background: `radial-gradient(circle at 50% 40%, ${s.color}40 0%, transparent 60%)`,
+            background: `radial-gradient(circle at 50% 40%, ${color}40 0%, transparent 60%)`,
           }}
         />
 
@@ -51,17 +58,12 @@ export function SignCard({ sign: s }: SignCardProps) {
           </g>
         </svg>
 
-        {/* Duration badge */}
-        <div className="absolute bottom-2 left-2 bg-black/60 backdrop-blur-md text-white py-0.5 px-2 rounded text-[11px] font-semibold tabular-nums">
-          {s.duration}
-        </div>
-
         {/* Fav star toggle */}
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            toggleFav(s.word);
+            toggleFav(word);
           }}
           className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/40 backdrop-blur-md grid place-items-center transition-colors"
           style={{ color: isFav ? '#F2784B' : 'white' }}
@@ -74,51 +76,20 @@ export function SignCard({ sign: s }: SignCardProps) {
         <div className="absolute inset-0 grid place-items-center pointer-events-none">
           <div
             className="w-12 h-12 rounded-full bg-white/95 grid place-items-center"
-            style={{ color: s.color, boxShadow: '0 4px 16px rgba(0,0,0,0.2)' }}
+            style={{ color, boxShadow: '0 4px 16px rgba(0,0,0,0.2)' }}
           >
             <div className="ml-[3px]">
               <Play size={20} />
             </div>
           </div>
         </div>
-
-        {/* Level pill */}
-        <div
-          className="absolute bottom-2 right-2 py-0.5 px-2 text-white rounded text-[10px] font-bold"
-          style={{
-            background:
-              s.level === 'Cơ bản'
-                ? 'rgba(14,159,110,0.9)'
-                : s.level === 'Trung cấp'
-                ? 'rgba(208,135,0,0.9)'
-                : 'rgba(74,94,132,0.9)',
-          }}
-        >
-          {s.level}
-        </div>
       </div>
 
       {/* Card meta */}
       <div className="py-3 px-3.5">
-        <div className="font-display font-semibold text-[17px] text-ink-900">{s.word}</div>
-        <div className="flex items-center justify-between mt-1.5">
-          <span className="text-[11px] text-ink-500">{s.cat}</span>
-          <span className="text-[11px] text-ink-400 flex items-center gap-1">
-            <svg
-              width="11"
-              height="11"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 21a8 8 0 0 1 16 0" />
-            </svg>
-            {s.teacher}
-          </span>
+        <div className="font-display font-semibold text-[17px] text-ink-900">{word}</div>
+        <div className="mt-1.5">
+          <span className="text-[11px] text-ink-500">{entry.category}</span>
         </div>
       </div>
     </div>

@@ -7,6 +7,42 @@ from db.models import Sign
 
 router = APIRouter()
 
+@router.get("/dictionary")
+def list_dictionary(
+    q: str = "",
+    category: str = "",
+    limit: int = 200,
+    db: Session = Depends(get_db),
+):
+    """
+    List/search dictionary entries from the signs table for the dictionary page.
+    Optional `q` (substring match on vietnamese_text) and `category` (exact match).
+    Dedupes by vietnamese_text — the DB holds regional variants (N/T/B) of the same
+    word, but the dictionary grid shows one card per word.
+    """
+    query = db.query(Sign).filter(Sign.video_url.isnot(None))
+    if q:
+        query = query.filter(Sign.vietnamese_text.like(f"%{q}%"))
+    if category:
+        query = query.filter(Sign.category == category)
+    rows = query.order_by(Sign.vietnamese_text).all()
+
+    seen = set()
+    out = []
+    for sign in rows:
+        if sign.vietnamese_text in seen:
+            continue
+        seen.add(sign.vietnamese_text)
+        out.append({
+            "slug": sign.slug,
+            "vietnameseText": sign.vietnamese_text,
+            "category": sign.category,
+            "videoUrl": sign.video_url,
+        })
+        if len(out) >= limit:
+            break
+    return out
+
 @router.get("/dictionary/{slug}")
 def get_dictionary_entry(slug: str, db: Session = Depends(get_db)):
     """Return a single dictionary entry by slug. 404 if not found."""

@@ -83,6 +83,27 @@ export async function postSpeechToText(blob: Blob): Promise<SpeechToTextResponse
   return res.json()
 }
 
+// A dictionary entry returned by GET /api/dictionary (one card per word).
+export type DictEntry = {
+  slug: string
+  vietnameseText: string
+  category: string
+  videoUrl: string
+}
+
+// Fetch dictionary entries from the real signs DB. Optional search + category filter.
+export async function fetchDictionary(q = '', category = ''): Promise<DictEntry[]> {
+  const params = new URLSearchParams()
+  if (q) params.set('q', q)
+  if (category) params.set('category', category)
+  const res = await fetch(`${API_BASE}/api/dictionary?${params}`)
+  if (!res.ok) {
+    const errBody = await res.text().catch(() => 'unknown error')
+    throw new Error(`/api/dictionary returned ${res.status}: ${errBody}`)
+  }
+  return res.json()
+}
+
 export async function postTextToSigns(text: string): Promise<TextToSignsResponse> {
   const res = await fetch(`${API_BASE}/api/text-to-signs`, {
     method: 'POST',
