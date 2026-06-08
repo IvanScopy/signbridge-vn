@@ -1,69 +1,299 @@
+"""
+Pose extraction for SPOTER inference.
+
+This MUST match the training preprocessing bit-for-bit, otherwise SPOTER receives
+out-of-distribution input and collapses to a near-constant prediction. The pipeline
+below is ported verbatim from the training repo (VSL400 /
+VietnameseSignLanguageRecognition): src/features/transforms/{base,spoter}.py and
+src/utils/constants.py. Do NOT "clean up" the quirky landmark interleaving in
+LANDMARKS — the model learned that exact ordering.
+
+Pipeline: load_holistic -> JointSelect -> TensorToDict -> SingleBodyDictNormalize
+          -> SingleHandDictNormalize -> DictToTensor -> Shift(-0.5)
+"""
+import logging
+
 import numpy as np
 import torch
 import imageio.v3 as iio
-import mediapipe as mp
+from pose_format import Pose
+from pose_format.utils.holistic import load_holistic
 
-# 12 body indices from MediaPipe pose_landmarks (33 total).
-# Verified in Phase 0 smoke test (SOFT-PASS with these indices).
-BODY_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+# ---- constants (verbatim from src/utils/constants.py) ----
+HAND_LANDMARKS = [
+    "wrist", "indexTip", "indexDIP", "indexPIP", "indexMCP",
+    "middleTip", "middleDIP", "middlePIP", "middleMCP",
+    "ringTip", "ringDIP", "ringPIP", "ringMCP",
+    "littleTip", "littleDIP", "littlePIP", "littleMCP",
+    "thumbTip", "thumbIP", "thumbMP", "thumbCMC",
+]
+BODY_LANDMARKS = [
+    "nose", "neck", "rightEye", "leftEye", "rightEar", "leftEar",
+    "rightShoulder", "leftShoulder", "rightElbow", "leftElbow",
+    "rightWrist", "leftWrist",
+]
+HANDS_LANDMARKS = [id + suffix for id in HAND_LANDMARKS for suffix in ["_0", "_1"]]
+LANDMARKS = BODY_LANDMARKS + HANDS_LANDMARKS
+
+
+class _JointSelect:
+    """Select 12 body + 21 left-hand + 21 right-hand points -> (T, 54, 2)."""
+
+    def __init__(self):
+        self.pose_landmarks = [
+            "NOSE", "NECK", "RIGHT_EYE", "LEFT_EYE", "RIGHT_EAR", "LEFT_EAR",
+            "RIGHT_SHOULDER", "LEFT_SHOULDER", "RIGHT_ELBOW", "LEFT_ELBOW",
+            "RIGHT_WRIST", "LEFT_WRIST",
+        ]
+        self.hand_landmarks = [
+            "WRIST", "INDEX_FINGER_TIP", "INDEX_FINGER_DIP", "INDEX_FINGER_PIP",
+            "INDEX_FINGER_MCP", "MIDDLE_FINGER_TIP", "MIDDLE_FINGER_DIP",
+            "MIDDLE_FINGER_PIP", "MIDDLE_FINGER_MCP", "RING_FINGER_TIP",
+            "RING_FINGER_DIP", "RING_FINGER_PIP", "RING_FINGER_MCP",
+            "PINKY_DIP", "PINKY_TIP", "PINKY_PIP", "PINKY_MCP",
+            "THUMB_TIP", "THUMB_IP", "THUMB_MCP", "THUMB_CMC",
+        ]
+
+    def _get_point(self, component, point, pose):
+        if point == "NECK":
+            return np.zeros_like(pose.body.data[:, 0, 0, :2].data)
+        idx = pose.header._get_point_index(component, point)
+        return pose.body.data[:, 0, idx, :2].data
+
+    def __call__(self, pose):
+        data = []
+        for point in self.pose_landmarks:
+            data.append(self._get_point("POSE_LANDMARKS", point, pose))
+        for side in ["LEFT", "RIGHT"]:
+            for point in self.hand_landmarks:
+                data.append(self._get_point(f"{side}_HAND_LANDMARKS", point, pose))
+        data = np.array(data).transpose((1, 0, 2))
+        return torch.from_numpy(data)
+
+
+class _TensorToDict:
+    def __call__(self, data):
+        data_array = data.numpy()
+        output = {}
+        for idx, landmark in enumerate(LANDMARKS):
+            output[landmark] = data_array[:, idx]
+        return output
+
+
+class _DictToTensor:
+    def __call__(self, data):
+        output = np.empty((len(data["leftEar"]), len(LANDMARKS), 2))
+        for idx, landmark in enumerate(LANDMARKS):
+            output[:, idx, 0] = [frame[0] for frame in data[landmark]]
+            output[:, idx, 1] = [frame[1] for frame in data[landmark]]
+        return torch.from_numpy(output)
+
+
+class _Shift:
+    def __call__(self, data):
+        return data - 0.5
+
+
+class _SingleBodyDictNormalize:
+    """Verbatim from src/features/transforms/spoter.py — SPOTER body normalization."""
+
+    def __call__(self, row: dict) -> dict:
+        sequence_size = len(row["leftEar"])
+        valid_sequence = True
+        original_row = row
+
+        last_starting_point, last_ending_point = None, None
+
+        for sequence_index in range(sequence_size):
+            if (
+                row["leftShoulder"][sequence_index][0] == 0
+                or row["rightShoulder"][sequence_index][0] == 0
+            ) and (
+                row["neck"][sequence_index][0] == 0 or row["nose"][sequence_index][0] == 0
+            ):
+                if not last_starting_point:
+                    valid_sequence = False
+                    continue
+                else:
+                    starting_point, ending_point = last_starting_point, last_ending_point
+            else:
+                if (
+                    row["leftShoulder"][sequence_index][0] != 0
+                    and row["rightShoulder"][sequence_index][0] != 0
+                ):
+                    left_shoulder = (
+                        row["leftShoulder"][sequence_index][0],
+                        row["leftShoulder"][sequence_index][1],
+                    )
+                    right_shoulder = (
+                        row["rightShoulder"][sequence_index][0],
+                        row["rightShoulder"][sequence_index][1],
+                    )
+                    shoulder_distance = (
+                        ((left_shoulder[0] - right_shoulder[0]) ** 2)
+                        + ((left_shoulder[1] - right_shoulder[1]) ** 2)
+                    ) ** 0.5
+                    head_metric = shoulder_distance
+                else:
+                    neck = (row["neck"][sequence_index][0], row["neck"][sequence_index][1])
+                    nose = (row["nose"][sequence_index][0], row["nose"][sequence_index][1])
+                    neck_nose_distance = (
+                        ((neck[0] - nose[0]) ** 2) + ((neck[1] - nose[1]) ** 2)
+                    ) ** 0.5
+                    head_metric = neck_nose_distance
+
+                starting_point = [
+                    row["neck"][sequence_index][0] - 3 * head_metric,
+                    row["leftEye"][sequence_index][1] + head_metric,
+                ]
+                ending_point = [
+                    row["neck"][sequence_index][0] + 3 * head_metric,
+                    starting_point[1] - 6 * head_metric,
+                ]
+
+                last_starting_point, last_ending_point = starting_point, ending_point
+
+            if starting_point[0] < 0:
+                starting_point[0] = 0
+            if starting_point[1] < 0:
+                starting_point[1] = 0
+            if ending_point[0] < 0:
+                ending_point[0] = 0
+            if ending_point[1] < 0:
+                ending_point[1] = 0
+
+            for identifier in BODY_LANDMARKS:
+                key = identifier
+                if row[key][sequence_index][0] == 0:
+                    continue
+                if any(
+                    [
+                        (ending_point[0] - starting_point[0]) == 0,
+                        (starting_point[1] - ending_point[1]) == 0,
+                    ]
+                ):
+                    logging.info(f"Problematic normalization with {key}")
+                    valid_sequence = False
+                    break
+
+                normalized_x = (row[key][sequence_index][0] - starting_point[0]) / (
+                    ending_point[0] - starting_point[0]
+                )
+                normalized_y = (row[key][sequence_index][1] - ending_point[1]) / (
+                    starting_point[1] - ending_point[1]
+                )
+
+                row[key][sequence_index] = list(row[key][sequence_index])
+                row[key][sequence_index][0] = normalized_x
+                row[key][sequence_index][1] = normalized_y
+
+        if valid_sequence:
+            return row
+        return original_row
+
+
+class _SingleHandDictNormalize:
+    """Verbatim from src/features/transforms/spoter.py — SPOTER per-hand normalization."""
+
+    def __call__(self, row: dict) -> dict:
+        hand_landmarks = {0: [], 1: []}
+
+        range_hand_size = 1
+        if "wrist_1" in row.keys():
+            range_hand_size = 2
+
+        for identifier in HAND_LANDMARKS:
+            for hand_index in range(range_hand_size):
+                hand_landmarks[hand_index].append(identifier + "_" + str(hand_index))
+
+        for hand_index in range(range_hand_size):
+            sequence_size = len(row["wrist_" + str(hand_index)])
+
+            for sequence_index in range(sequence_size):
+                landmarks_x_values = [
+                    row[key][sequence_index][0]
+                    for key in hand_landmarks[hand_index]
+                    if row[key][sequence_index][0] != 0
+                ]
+                landmarks_y_values = [
+                    row[key][sequence_index][1]
+                    for key in hand_landmarks[hand_index]
+                    if row[key][sequence_index][1] != 0
+                ]
+
+                if not landmarks_x_values or not landmarks_y_values:
+                    continue
+
+                width, height = max(landmarks_x_values) - min(landmarks_x_values), max(
+                    landmarks_y_values
+                ) - min(landmarks_y_values)
+                if width > height:
+                    delta_x = 0.1 * width
+                    delta_y = delta_x + ((width - height) / 2)
+                else:
+                    delta_y = 0.1 * height
+                    delta_x = delta_y + ((height - width) / 2)
+
+                starting_point = (
+                    min(landmarks_x_values) - delta_x,
+                    min(landmarks_y_values) - delta_y,
+                )
+                ending_point = (
+                    max(landmarks_x_values) + delta_x,
+                    max(landmarks_y_values) + delta_y,
+                )
+
+                for identifier in HAND_LANDMARKS:
+                    key = identifier + "_" + str(hand_index)
+                    if (
+                        row[key][sequence_index][0] == 0
+                        or (ending_point[0] - starting_point[0]) == 0
+                        or (starting_point[1] - ending_point[1]) == 0
+                    ):
+                        continue
+
+                    normalized_x = (row[key][sequence_index][0] - starting_point[0]) / (
+                        ending_point[0] - starting_point[0]
+                    )
+                    normalized_y = (row[key][sequence_index][1] - starting_point[1]) / (
+                        ending_point[1] - starting_point[1]
+                    )
+
+                    row[key][sequence_index] = list(row[key][sequence_index])
+                    row[key][sequence_index][0] = normalized_x
+                    row[key][sequence_index][1] = normalized_y
+
+        return row
+
+
+_PIPELINE = [
+    _JointSelect(),
+    _TensorToDict(),
+    _SingleBodyDictNormalize(),
+    _SingleHandDictNormalize(),
+    _DictToTensor(),
+    _Shift(),
+]
 
 
 def extract_pose(video_path: str) -> torch.Tensor:
     """
-    Extract 54-keypoint pose sequence from a video file.
+    Extract a 54-keypoint pose sequence from a video, matching SPOTER training.
     Returns tensor of shape (1, T, 54, 2) ready for SPOTER input.
-    Raises RuntimeError if pose extraction produces fewer than 2 frames.
+    Raises RuntimeError if the video yields no frames.
     """
     frames = list(iio.imiter(video_path, plugin="pyav"))
     if len(frames) == 0:
         raise RuntimeError(f"Could not decode any frames from {video_path}")
 
-    holistic = mp.solutions.holistic.Holistic(
-        static_image_mode=False,
-        model_complexity=1,
-        min_detection_confidence=0.5,
-        min_tracking_confidence=0.5,
+    height, width = frames[0].shape[:2]
+    # fps only affects pose header timestamps, not keypoint x/y; a constant is fine.
+    pose: Pose = load_holistic(
+        frames=frames, fps=25.0, width=width, height=height, progress=False
     )
 
-    pose_seq = []
-    try:
-        for frame_rgb in frames:
-            result = holistic.process(frame_rgb)
-            kp = np.zeros((54, 2), dtype=np.float32)
-            if result.pose_landmarks:
-                for slot_i, lm_i in enumerate(BODY_INDICES):
-                    lm = result.pose_landmarks.landmark[lm_i]
-                    kp[slot_i] = [lm.x, lm.y]
-            if result.left_hand_landmarks:
-                for j, lm in enumerate(result.left_hand_landmarks.landmark):
-                    kp[12 + j] = [lm.x, lm.y]
-            if result.right_hand_landmarks:
-                for j, lm in enumerate(result.right_hand_landmarks.landmark):
-                    kp[33 + j] = [lm.x, lm.y]
-            pose_seq.append(kp)
-    finally:
-        holistic.close()
+    x = pose
+    for step in _PIPELINE:
+        x = step(x)
 
-    if len(pose_seq) < 2:
-        raise RuntimeError("Pose extraction produced fewer than 2 frames — video too short or pose not detected")
-
-    pose_arr = np.stack(pose_seq, axis=0)  # (T, 54, 2)
-
-    # Body bbox normalize (PROJECT_SPEC §4.4 step 3)
-    body_kp = pose_arr[:, :12, :]
-    body_min = body_kp.min(axis=(0, 1))
-    body_max = body_kp.max(axis=(0, 1))
-    body_range = body_max - body_min
-    body_range[body_range == 0] = 1.0
-    pose_arr[:, :12, :] = (pose_arr[:, :12, :] - body_min) / body_range
-
-    # Per-hand wrist-anchor normalize (step 4)
-    lh_wrist = pose_arr[:, 12:13, :].copy()
-    pose_arr[:, 12:33, :] -= lh_wrist
-    rh_wrist = pose_arr[:, 33:34, :].copy()
-    pose_arr[:, 33:54, :] -= rh_wrist
-
-    # Shift -0.5 (step 5)
-    pose_arr -= 0.5
-
-    return torch.from_numpy(pose_arr).unsqueeze(0)
+    return x.unsqueeze(0).float()
