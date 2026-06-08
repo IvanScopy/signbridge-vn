@@ -3,6 +3,7 @@ import tempfile
 import os
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from fastapi.responses import JSONResponse
+from fastapi.concurrency import run_in_threadpool
 
 from services.pose_service import extract_pose
 from services.spoter_service import predict_gloss
@@ -33,14 +34,22 @@ async def sign_to_text(video: UploadFile = File(...)):
             detail=f"Upload too large ({len(content)} bytes). Max is {MAX_UPLOAD_BYTES} bytes (50 MB).",
         )
 
+    # Preserve the uploaded file's real extension so the decoder picks the right
+    # container (webcam recordings are .webm; uploaded clips may be .mp4/.mov).
+    suffix = os.path.splitext(video.filename or "")[1].lower()
+    if suffix not in (".webm", ".mp4", ".mov", ".m4v", ".avi", ".mkv"):
+        suffix = ".webm"
+
     tmp_path = None
     try:
-        with tempfile.NamedTemporaryFile(suffix=".webm", delete=False) as tmp:
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
             tmp.write(content)
             tmp_path = tmp.name
 
-        tensor = extract_pose(tmp_path)
-        result = predict_gloss(tensor, top_k=5)
+        # Offload blocking CPU/GPU work off the event loop so one inference
+        # doesn't freeze the whole server for several seconds.
+        tensor = await run_in_threadpool(extract_pose, tmp_path)
+        result = await run_in_threadpool(predict_gloss, tensor, 5)
 
     except RuntimeError as e:
         return JSONResponse(status_code=500, content={"error": str(e)})

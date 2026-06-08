@@ -242,7 +242,7 @@ export default function TranslatorImmersivePage() {
       <input
         ref={p.uploadInputRef}
         type="file"
-        accept="video/webm"
+        accept="video/*"
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];
