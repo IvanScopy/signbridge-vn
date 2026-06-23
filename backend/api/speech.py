@@ -4,6 +4,7 @@ import tempfile
 
 from fastapi import APIRouter, File, UploadFile, HTTPException
 from fastapi.responses import JSONResponse
+from fastapi.concurrency import run_in_threadpool
 
 from services.whisper_service import transcribe
 
@@ -31,7 +32,9 @@ async def speech_to_text(audio: UploadFile = File(...)):
         tmp.close()
 
         t0 = time.time()
-        text = transcribe(tmp_path)
+        # Offload PhoWhisper (blocking) off the event loop so transcription
+        # doesn't freeze the whole server.
+        text = await run_in_threadpool(transcribe, tmp_path)
         latency_ms = int((time.time() - t0) * 1000)
 
         return {"text": text, "latency_ms": latency_ms}

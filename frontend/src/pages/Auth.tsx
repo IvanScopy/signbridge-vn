@@ -93,7 +93,7 @@ export default function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
             {isSignup ? (
               <>Tạo tài khoản<br />để <span style={gradientText}>kết nối</span> nhanh hơn.</>
             ) : (
-              <>Mừng bạn<br /><span style={gradientText}>quay lại</span>, Minh Hoàng.</>
+              <>Mừng bạn<br /><span style={gradientText}>quay lại</span>.</>
             )}
           </h1>
 

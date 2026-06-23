@@ -101,6 +101,10 @@ class SPOTERForGraphClassification(PreTrainedModel):
         id2label: dict = None,
     ) -> None:
         super().__init__(config=config)
+        # transformers >=5 reads model.all_tied_weights_keys during from_pretrained;
+        # this model ties no weights, so an empty mapping is the correct value.
+        # Without it, from_pretrained raises AttributeError on transformers 5.x.
+        self.all_tied_weights_keys = {}
         _l2i = label2id if label2id is not None else config.label2id
         _i2l = id2label if id2label is not None else config.id2label
         # config.json ships with null labels; fall back to 400-class range

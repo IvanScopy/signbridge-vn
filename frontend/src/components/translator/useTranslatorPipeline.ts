@@ -26,6 +26,13 @@ export function useTranslatorPipeline() {
   const [ttsAvailable, setTtsAvailable] = useState<boolean>(false);
   const [flowAError, setFlowAError] = useState<string | null>(null);
 
+  // Mirror ttsAudioUrl in a ref so async handlers revoke the CURRENT url, not a
+  // stale closure value captured when the handler was created at render time.
+  const ttsAudioUrlRef = useRef<string | null>(null);
+  useEffect(() => {
+    ttsAudioUrlRef.current = ttsAudioUrl;
+  }, [ttsAudioUrl]);
+
   // Flow B state
   const [transcript, setTranscript] = useState<string>('');
   const [signTokens, setSignTokens] = useState<SignToken[] | null>(null);
@@ -54,7 +61,7 @@ export function useTranslatorPipeline() {
   // ============ FLOW A PIPELINE ============
   async function handleBlobReady(blob: Blob) {
     setFlowAError(null);
-    if (ttsAudioUrl) URL.revokeObjectURL(ttsAudioUrl);
+    if (ttsAudioUrlRef.current) URL.revokeObjectURL(ttsAudioUrlRef.current);
     setTtsAudioUrl(null);
     try {
       console.log('[Translator] Uploading blob to /api/sign-to-text, size:', blob.size);
@@ -94,7 +101,7 @@ export function useTranslatorPipeline() {
   // Re-run TTS for a gloss the user picked from the low-confidence candidate list.
   async function speakGloss(gloss: string) {
     try {
-      if (ttsAudioUrl) URL.revokeObjectURL(ttsAudioUrl);
+      if (ttsAudioUrlRef.current) URL.revokeObjectURL(ttsAudioUrlRef.current);
       const audioUrl = await postTts(gloss);
       if (audioUrl) {
         setTtsAvailable(true);
@@ -182,7 +189,7 @@ export function useTranslatorPipeline() {
     setTranscript('');
     setSignTokens(null);
     setFlowBError(null);
-    if (ttsAudioUrl) URL.revokeObjectURL(ttsAudioUrl);
+    if (ttsAudioUrlRef.current) URL.revokeObjectURL(ttsAudioUrlRef.current);
     setTtsAudioUrl(null);
     setTtsAvailable(false);
   }

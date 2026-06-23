@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Check, Globe, Info, Play, Refresh, Speaker, Sparkle } from '@/lib/icons';
 import type { SignToTextResponse } from '@/lib/api';
 import { useSettingsStore } from '@/lib/store';
@@ -33,7 +33,6 @@ export function TextOutputPane({
   const threshold = useSettingsStore((s) => s.settings.threshold);
   const isResult = state === 'result' && prediction != null;
   const top1 = prediction?.top_k?.[0];
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   // Which top-k candidate the user has selected. Resets whenever a new prediction lands.
   const [chosenIndex, setChosenIndex] = useState(0);
@@ -43,9 +42,10 @@ export function TextOutputPane({
 
   function handlePlay() {
     if (!ttsAudioUrl) return;
-    if (!audioRef.current) audioRef.current = new Audio(ttsAudioUrl);
-    audioRef.current.currentTime = 0;
-    audioRef.current.play().catch(() => {
+    // Fresh Audio each play: ttsAudioUrl changes on every new prediction, so a
+    // cached element would point at an already-revoked blob URL after the first.
+    const audio = new Audio(ttsAudioUrl);
+    audio.play().catch(() => {
       // Browser autoplay policy or revoked URL — silently ignore.
     });
   }

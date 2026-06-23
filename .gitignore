@@ -52,3 +52,7 @@ Thumbs.db
 # Local tool indexes / generated document workdirs
 .codegraph/
 docs/report/work/unpacked/
+
+# Local tooling
+.context/
+.serena/

@@ -11,6 +11,7 @@ aiofiles>=23.2.0
 # --- Pose extraction (MediaPipe Holistic legacy API, removed in late 2024) ---
 # Fallback ladder if 0.10.14 fails: try 0.10.18, then 0.10.9
 mediapipe==0.10.14
+protobuf>=3.20,<4  # mediapipe 0.10.14 dies on protobuf>=4 ("'SymbolDatabase' has no attribute 'GetPrototype'"); keep pinned
 
 # --- SPOTER preprocessing ---
 pose-format>=0.3.0
